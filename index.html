@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Arq. e Urb. Wagner Ferreira Cossentino">
+<title>SAPRE-SLG v1.0.0</title>
+<style>
+:root{--ink:#14302a;--soft:#4c635d;--line:#c9d6d2;--bg:#eaf0ee;--paper:#fff;--brand:#0a5c49;--brand2:#dcebe6;--warn:#7a4a00;--warnbg:#fff1d6;--bad:#9b2626;--badbg:#fdeaea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--brand);color:#fff;padding:22px 0 24px}
+.wrap{width:min(1240px,100% - 32px);margin:0 auto}
+h1{font-size:27px;line-height:1.2;margin:0;font-weight:650}
+header p{margin:6px 0 0;max-width:75ch;color:#d9ece6}
+header .sist{font-size:18px;font-weight:600;line-height:1.35;color:#fff;margin:2px 0 12px}header #objetivo{max-width:110ch;font-size:15px;color:#fff}header .autor{font-size:14px;font-weight:600;color:#fff}
+section{background:var(--paper);border-radius:10px;margin:18px 0;padding:20px 22px}
+h2{font-size:20px;margin:0 0 4px;font-weight:650}
+h3{font-size:16px;margin:0 0 6px}
+.hint{color:var(--soft);margin:0 0 14px;font-size:15px;max-width:80ch}
+label{display:block;font-size:14px;font-weight:600}
+label small,.small{font-weight:400;color:var(--soft);font-size:13px}
+input,select,textarea{width:100%;font:inherit;font-weight:400;color:inherit;padding:8px 10px;border:1px solid #8aa19a;border-radius:6px;background:#fff;margin-top:3px;min-height:40px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;min-height:0;margin:0 8px 0 0;accent-color:var(--brand);vertical-align:-3px;flex:none}
+:is(input,select,textarea,button,summary,a):focus-visible{outline:3px solid #e39b14;outline-offset:1px}
+input.falta{border-color:var(--warn);background:var(--warnbg)}
+button{font:inherit;font-weight:600;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:6px;padding:8px 16px;min-height:40px;cursor:pointer}
+button:hover{background:var(--brand2)}
+button.main{background:var(--brand);color:#fff}button.main:hover{background:#07483a}
+button.link{border:0;background:none;padding:4px 6px;min-height:0;text-decoration:underline}
+button:disabled{opacity:.5;cursor:default}
+.g{display:grid;gap:14px}.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.radios{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;border:0;padding:0}
+.radios legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}
+.radios label{border:1px solid #8aa19a;border-radius:6px;padding:8px 14px 8px 10px;font-weight:400;font-size:15px;cursor:pointer}
+.radios label:has(:checked){border-color:var(--brand);background:var(--brand2);font-weight:600}
+details>summary{cursor:pointer;font-weight:600;color:var(--brand);padding:6px 0;width:fit-content}
+#params{margin-top:14px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--brand);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:6px 6px 0 0}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.line{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.line>label{flex:1 1 320px}
+.msg{padding:10px 14px;border-radius:6px;margin:12px 0 0;background:var(--brand2)}
+.msg.w{background:var(--warnbg);color:var(--warn)}.msg.e{background:var(--badbg);color:var(--bad)}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto;margin-top:12px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);position:sticky;top:0}
+.n{text-align:right;white-space:nowrap}
+.item{border:1px solid var(--line);border-radius:8px;margin-top:14px;padding:14px 16px}
+.item.pend{border-left:6px solid #d99a2b}.item.ok{border-left:6px solid var(--brand)}.item.mant{border-left:6px solid #7b938c}
+.r1{display:grid;grid-template-columns:minmax(220px,1fr) 130px 110px 100px 140px;gap:10px}
+.r2{display:grid;grid-template-columns:190px minmax(200px,1fr) minmax(200px,1fr) 130px;gap:10px;margin-top:10px}
+.res{display:flex;flex-wrap:wrap;gap:6px 34px;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.res .novo{font-size:23px;font-weight:700}
+.res span small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.res .acts{margin-left:auto}
+.sn{display:grid;grid-template-columns:minmax(260px,1.3fr) minmax(200px,1fr) minmax(190px,1fr);gap:6px 10px;margin-top:10px;padding:12px;background:var(--bg);border-radius:6px}.sn p{grid-column:1/-1;margin:0}
+.conf{margin-top:10px;font-size:14px}.conf h4{margin:0;font-size:15px}.conf p{margin:4px 0 0}.conf ul{margin:0;padding:0;list-style:none}.conf li{color:var(--warn);background:var(--warnbg);border-radius:5px;padding:6px 10px;margin-top:4px}.conf li.f{font-weight:600}.conf li label{display:flex;font-weight:400}.conf li.v{color:var(--soft);background:var(--bg)}
+.mapa{border:1px solid var(--line);border-left:6px solid var(--brand);border-radius:8px;padding:14px 16px;margin-top:14px}.mg{display:grid;grid-template-columns:minmax(220px,1fr) 120px 110px 120px 190px;gap:10px}.mapa tr.x td{color:var(--soft)}.mapa tr.f td.d{color:var(--warn);font-weight:700}.mapa .res>span.sel{background:var(--brand2);border-radius:6px;padding:4px 10px;margin:-4px 0}.mapa td input[type=text]{min-height:34px;padding:4px 8px}
+.txt textarea{font-size:14px;resize:vertical}.txt{margin-bottom:14px}.txt button{margin-top:6px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:10px}
+.mem table{font-size:15px}.mem tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+.mem th{position:static}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 12px}
+.foot{position:sticky;bottom:0;background:var(--ink);color:#fff;border-radius:10px 10px 0 0;padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px 30px;align-items:center}
+.foot b{font-size:20px;display:block;line-height:1.2}.foot .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.foot button{border-color:#fff}
+.passos{margin:0;padding-left:22px}.passos li{margin-bottom:14px}.passos li::marker{font-weight:700}
+.vazio{padding:26px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:8px;margin-top:12px}
+[hidden]{display:none!important}
+#rel{display:none}
+@media(max-width:900px){.sn{grid-template-columns:1fr}.mg{grid-template-columns:1fr 1fr}.mg>:first-child{grid-column:1/-1}.r1,.r2{grid-template-columns:1fr 1fr}.r1>:first-child,.r2>:nth-child(2){grid-column:1/-1}.mem{grid-template-columns:1fr}.foot{position:static}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font-size:10.5pt;color:#000}body>:not(#rel){display:none!important}#rel{display:block}#rel h1{font-size:16pt}#rel .org{margin:0 0 8pt}#rel h2{font-size:12.5pt;margin:14pt 0 4pt}#rel h3{font-size:11pt;margin:0 0 3pt}#rel table{font-size:9pt}#rel th{position:static;background:#eee}#rel td,#rel th{padding:3pt 5pt}#rel .bloco{break-inside:avoid;margin-top:12pt}#rel .bloco.mp{break-inside:auto}#rel tr{break-inside:avoid}#rel h2,#rel h3{break-after:avoid}#rel p{margin:4pt 0}#rel .url{display:block;font-size:8pt}#rel a{color:#000;overflow-wrap:anywhere;word-break:break-all}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>SAPRE-SLG</h1><p class="sist">Sistema de Atualização de Preços Referenciais</p>
+<p>Converte preços do PNCP e do Licitacon formados com PIS/Cofins para CBS e IBS de 2027, sem apropriação de créditos tributários.</p><p id="objetivo"><b>Objetivo:</b> <span>Obter valores de referência compatíveis com as condições de mercado e com o regime tributário aplicável ao período de execução contratual, considerando os efeitos da Reforma Tributária, a fim de evitar distorções na formação dos preços, assegurar a vantajosidade da contratação e reduzir a necessidade de futuras revisões contratuais.</span></p><p class="autor">Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino. Versão 1.0.0</p></div></header>
+<main class="wrap">
+<section>
+<h2>1. Dados da contratação</h2>
+<p class="hint">Valem para todos os itens. Você pode mudar a alíquota de um item específico mais adiante.</p>
+<fieldset class="radios" id="periodo"><legend>Quando ocorrerão a execução e o pagamento?</legend>
+<label><input type="radio" name="periodo" value="depois"><span data-v="depois"></span></label>
+<label><input type="radio" name="periodo" value="antes"><span data-v="antes"></span></label>
+<label><input type="radio" name="periodo" value="ambos">Nos dois períodos</label></fieldset>
+<div class="g g3">
+<label>ICMS para materiais (%)<input data-cfg="icms" inputmode="decimal" placeholder="Ex.: 17"><small>Confirme a alíquota do produto. A geral no RS é 17%.</small></label>
+<label>ISS para serviços (%)<input data-cfg="iss" inputmode="decimal" placeholder="Ex.: 3"><small>Use a alíquota do município para o serviço, em geral de 2% a 5%.</small></label>
+<label>Processo ou PDC<input data-cfg="processo" placeholder="Opcional"><small>Aparece na memória de cálculo.</small></label>
+<label>Correção pela inflação<select data-cfg="indice"><option value="">Não corrigir</option><option value="IPCA">IPCA</option><option value="INPC">INPC</option></select><small id="idx">Corrige o preço antigo antes de trocar os tributos.</small></label>
+<label>Data da pesquisa de preços<input type="date" data-cfg="pesq"><small>Em branco, vale a data de hoje.</small></label>
+<label>Responsável pela pesquisa<input data-cfg="resp" placeholder="Nome e cargo"><small>O Decreto 6.871/2022 exige no documento (art. 3º, II).</small></label>
+<label id="qcorr" hidden>Quais preços corrigir<select data-cfg="corr"><option value="todos">Todos os que têm data</option><option value="12">Só os de mais de 1 ano</option></select><small>Preço marcado como já atualizado não é corrigido.</small></label>
+</div>
+<div id="meses" class="line" style="margin-top:14px" hidden>
+<label style="flex:0 1 210px">Meses no regime anterior<input id="mA" inputmode="numeric"></label>
+<label style="flex:0 1 210px">Meses no novo regime<input id="mD" inputmode="numeric"></label>
+<button id="repartir" type="button">Repartir quantidades por meses</button>
+<span class="small" style="flex:1 1 240px">Só para fornecimento mensal uniforme. Nos demais casos, preencha a quantidade de cada item.</span></div>
+<details id="params"><summary>Alíquotas de CBS e IBS e outros parâmetros</summary>
+<div class="g g3" style="margin-top:8px">
+<label>CBS antes do redutor (%)<input data-cfg="cbs" inputmode="decimal"><small>10,50% da Resolução 61/2026, menos 0,10 ponto</small></label>
+<label>IBS antes do redutor (%)<input data-cfg="ibs" inputmode="decimal"></label>
+<label>Redutor governamental (%)<input data-cfg="redutor" inputmode="decimal"><small>Resolução do Senado 61/2026, art. 2º</small></label>
+<label>Início do novo regime<input type="date" data-cfg="virada"><small>Decisão do STF de 21/12/2026, ainda sujeita ao Plenário</small></label>
+<label>Casas decimais do preço unitário<select data-cfg="casas"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+<label>Avisar preço distante da mediana (%)<input data-cfg="lim" inputmode="decimal"><small>O Decreto 6.871/2022 não fixa esse percentual.</small></label>
+<label>Preços homogêneos até (%)<input data-cfg="cv" inputmode="decimal"><small>Coeficiente de variação. O TCU usa 25%.</small></label>
+<label>Ato de validação da Fazenda<input data-cfg="ato" placeholder="Ex.: Parecer nº 1/2027"></label>
+</div>
+<p><label style="font-weight:400"><input type="checkbox" data-cfg="governo">O comprador é administração direta, autarquia ou fundação pública (aplica o redutor)</label>
+<label style="font-weight:400;margin-top:6px"><input type="checkbox" data-cfg="redIbs">Aplicar o redutor também ao IBS (hipótese do item 4 da orientação, a validar com a Fazenda)</label></p>
+<p class="small" id="efet"></p><button type="button" class="link" id="padrao">Restaurar os valores da orientação</button>
+</details>
+</section>
+
+<section>
+<h2>2. Adicionar itens</h2>
+<div class="tabs" role="tablist"><button role="tab" data-tab="pncp" aria-selected="true">Buscar no PNCP</button><button role="tab" data-tab="tce" aria-selected="false">Buscar no Licitacon (TCE-RS)</button><button role="tab" data-tab="mao" aria-selected="false">Digitar um item</button><button role="tab" data-tab="excel" aria-selected="false">Colar do Excel</button></div>
+<div data-pane="pncp">
+<form class="line" id="fb"><label>Link da contratação ou número de controle do PNCP<input id="url" placeholder="https://pncp.gov.br/app/editais/CNPJ/ANO/NÚMERO" autocomplete="off"></label><button class="main" id="buscar">Buscar itens</button></form>
+<div id="bmsg" aria-live="polite"></div>
+<div id="manual" hidden class="msg"><h3>Trazer os itens manualmente</h3>
+<ol style="margin:4px 0 10px;padding-left:22px"><li><a id="lk1" target="_blank" rel="noopener noreferrer">Abra os itens desta contratação no PNCP</a>.</li><li>Na página que abrir, use Ctrl+A e Ctrl+C para copiar tudo.</li><li>Cole abaixo e clique em Ler itens. Depois o app mostra os links do preço homologado de cada item.</li></ol>
+<textarea id="json" rows="4" aria-label="Conteúdo copiado do PNCP"></textarea><p style="margin:8px 0 0"><button type="button" id="lerjson">Ler itens</button></p></div>
+<div id="cand"></div></div>
+<div data-pane="tce" hidden>
+<p class="hint">O portal do TCE-RS não permite que outro app consulte a busca dele. Por isso, a pesquisa é feita no arquivo oficial de dados abertos, que você baixa uma vez e o TCE-RS atualiza todo dia.</p>
+<ol class="passos">
+<li><b>Baixe o arquivo de licitações.</b> Todo o RS: <span id="anos"></span>. São arquivos grandes, de cerca de 300 MB.
+<form class="line" id="fmun" style="margin-top:6px"><label style="flex:0 1 360px">Ou um arquivo pequeno, de um só município<input id="mun" placeholder="Ex.: São Luiz Gonzaga"></label><button>Abrir página do município</button></form></li>
+<li><b>Escolha o arquivo baixado</b>, sem descompactar. Pode marcar mais de um.<input type="file" id="zip" accept=".zip,.csv" multiple aria-label="Arquivos ZIP do Licitacon"></li>
+<li><b>Pesquise o item.</b><form class="line" id="ft" style="margin-top:4px"><label>Palavras inteiras da descrição<input id="tq" placeholder="Ex.: papel a4 75g"></label><label style="flex:0 1 240px">Homologado nos últimos<select id="tm"><option value="3">3 meses</option><option value="6">6 meses</option><option value="12" selected>12 meses</option></select></label><button class="main" id="tb">Buscar preços</button></form></li></ol>
+<div id="tmsg" aria-live="polite"></div><div id="tcand"></div></div>
+<div data-pane="mao" hidden><p class="hint">Adicione uma linha em branco e preencha na lista abaixo.</p><button class="main" id="novo" type="button">Adicionar item</button></div>
+<div data-pane="excel" hidden><p class="hint">Copie as linhas da planilha nesta ordem de colunas: descrição, tipo (material ou serviço), quantidade, unidade, preço unitário, CNPJ, regime tributário. As duas últimas são opcionais.</p>
+<textarea id="cola" rows="5" aria-label="Linhas copiadas do Excel" placeholder="Papel A4 75g&#9;material&#9;100&#9;resma&#9;24,90&#9;00.000.000/0001-91&#9;Lucro Presumido"></textarea><p style="margin:10px 0 0"><button class="main" id="lercola" type="button">Adicionar linhas</button></p><div id="cmsg" aria-live="polite"></div></div>
+</section>
+
+<section>
+<div class="line" style="justify-content:space-between"><div><h2>3. Preços atualizados</h2><p class="hint" style="margin:0">O app consulta os CNPJs encontrados na BrasilAPI, com dados públicos da Receita. Confira a empresa e o regime de cada item. O mesmo CNPJ recebe o mesmo regime em toda a lista.</p></div>
+<div><button type="button" id="cnpjs" hidden>Consultar todos os CNPJs</button> <button type="button" class="link" id="limpar" hidden>Apagar todos os itens</button></div></div>
+<div id="lmsg" aria-live="polite"></div><div id="lista"></div>
+</section>
+<section id="smapa" hidden>
+<h2>4. Mapa de preços</h2><p class="hint">Junte aqui os preços que servem de referência para o mesmo item da sua planilha. O app compara os preços já atualizados e mostra a média, a mediana e o menor. O Decreto Municipal nº 6.871/2022 pede três ou mais (art. 6º).</p>
+<div id="mapas"></div><div id="solt"></div></section>
+<div class="foot" id="foot" hidden><span>Total original<b id="t0"></b></span><span>Total atualizado<b id="t1"></b></span><span>Diferença<b id="t2"></b></span><span id="tp"></span><span class="acts"><button type="button" id="csv">Baixar planilha</button><button type="button" id="imp">Imprimir ou salvar PDF</button></span></div>
+</main>
+<div id="rel"></div>
+
+<script id="nucleo">
+"use strict";
+const REG={
+ ni:{n:"Não identificado",pis:.65,cofins:3},
+ lp:{n:"Lucro Presumido (cumulativo)",pis:.65,cofins:3},
+ lr:{n:"Lucro Real (não cumulativo)",pis:1.65,cofins:7.6},
+ sn:{n:"Simples Nacional ou MEI (DAS)"},
+ snr:{n:"Simples com IBS/CBS no regime regular",pis:null,cofins:null}};
+const PADRAO={periodo:"depois",icms:null,iss:null,processo:"",cbs:10.4,ibs:.1,redutor:39.7,virada:"2027-03-01",casas:2,ato:"",governo:true,redIbs:true,indice:"",corr:"todos",lim:30,cv:25,pesq:"",resp:""};
+function num(s){ // aceita 1.234,56 | 1234.56 | R$ 10 ; vazio ou inválido = null
+ if(typeof s==="number")return isFinite(s)?s:null;
+ s=String(s??"").replace(/[R$%\s\u00a0]/g,"");if(!s)return null;
+ if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+ else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+ return /^\d+(\.\d+)?$|^\.\d+$/.test(s)?Number(s):null}
+function arred(v,c){return Number(Math.round(Number(v.toPrecision(14)+"e"+c))+"e-"+c)}
+function limpaCnpj(s){return String(s??"").toUpperCase().replace(/[^0-9A-Z]/g,"")}
+function cnpjOk(s){ // inclui o CNPJ alfanumérico
+ const c=limpaCnpj(s);if(!/^[0-9A-Z]{12}\d{2}$/.test(c)||/^(.)\1{13}$/.test(c))return false;
+ const dv=b=>{let p=2,t=0;for(let i=b.length-1;i>=0;i--){t+=(b.charCodeAt(i)-48)*p;p=p===9?2:p+1}const r=t%11;return r<2?0:11-r};
+ const a=dv(c.slice(0,12));return c.slice(12)===""+a+dv(c.slice(0,12)+a)}
+function fmtCnpj(s){const c=limpaCnpj(s);return c.length===14?c.replace(/(..)(...)(...)(....)(..)/,"$1.$2.$3/$4-$5"):String(s??"")}
+function novas(cfg){const f=cfg.governo?1-(cfg.redutor??0)/100:1;return{cbs:(cfg.cbs??0)*f,ibs:(cfg.ibs??0)*(cfg.redIbs?f:1)}}
+const novasItem=(it,cfg)=>{const n=novas(cfg),f=1-(it.red||0)/100;return{cbs:n.cbs*f,ibs:n.ibs*f}};
+const ehObra=it=>it.tipo==="S"&&(it.obj==="OSE"||/constru|reforma|telhad|pavimenta|alvenaria|obra|edifica|impermeabiliza|repar\w* (no|na|do|da|de|em)\b.*(predio|escola|muro|piso|telh)/.test(String(it.desc??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/mao de obra/g,"")));
+const ehEnsino=it=>it.tipo==="S"&&!ehObra(it)&&/educacao infantil|creche|pre-?escola|ensino (infantil|fundamental|medio|superior|tecnico)/.test(semAcento(it.desc));
+function recompor(p,pis,cof,loc,cbs,ibs){const bec=p*(1-(pis+cof+loc)/100);
+ const m={pis:p*pis/100,cofins:p*cof/100,loc:p*loc/100,bec,cbs:bec*cbs/100,ibs:bec*ibs/100,loc2:bec/(1-loc/100)-bec};m.total=bec+m.cbs+m.ibs+m.loc2;return m}
+// LC 123/2006, Anexos I a V (vigentes desde 2018): alíquota, parcela a deduzir, repartição de Cofins, PIS e ISS/ICMS por faixa
+// IBGE, número-índice (dez/1993 = 100), de 06/2024 a 11/2026. Os meses seguintes vêm da API do IBGE.
+const serie0=l=>Object.fromEntries(l.map((v,k)=>[String(202406+k+88*Math.floor((k+5)/12)),v]));
+const IDX={IPCA:serie0([6941.51,6967.89,6966.5,6997.15,7036.33,7063.77,7100.5,7111.86,7205.03,7245.38,7276.54,7295.46,7312.97,7331.98,7323.91,7359.06,7365.68,7378.94,7403.29,7427.72,7479.71,7545.53,7596.09,7640.15,7652.37,7657.73,7633.23,7695.82,7706.59,7734.33]),INPC:serie0([7141,7159.57,7149.55,7183.87,7227.69,7251.54,7286.35,7286.35,7394.19,7431.9,7467.57,7493.71,7510.95,7526.72,7510.91,7549.97,7552.23,7554.5,7570.36,7599.88,7642.44,7711.99,7774.46,7824.99,7835.94,7835.16,7810.09,7874.13,7891.45,7923.8])};
+const ultimo=n=>Object.keys(IDX[n]).sort().pop(),mesAno=m=>m?m.slice(4)+"/"+m.slice(0,4):"";
+const hojeISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},pesqDe=cfg=>cfg.pesq||hojeISO();
+const velho=(data,ref)=>{const d=new Date(ref+"T12:00:00Z");d.setUTCFullYear(d.getUTCFullYear()-1);return data<d.toISOString().slice(0,10)};
+const fimMes=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(4),0)).toISOString().slice(0,10);
+function nivel(n,data){ // índice no dia: dentro do mês, a variação mensal é repartida pelos dias corridos
+ const T=IDX[n],m=data.slice(0,7).replace("-",""),a=m.slice(4)==="01"?(+m.slice(0,4)-1)+"12":String(+m-1);
+ return T[m]&&T[a]?T[a]*(T[m]/T[a])**(+data.slice(8)/+fimMes(m).slice(8)):null}
+function correcao(it,cfg){ // pro rata die, da data do preço à da pesquisa, até o fim do último mês publicado
+ if(!cfg.indice||!it.data||it.trat==="novo"||it.semcorr)return null;const n=cfg.indice,pq=pesqDe(cfg),fim=fimMes(ultimo(n)),d1=pq<fim?pq:fim;
+ if(it.data>=d1||cfg.corr==="12"&&!velho(it.data,pq))return null;const a=nivel(n,it.data),b=nivel(n,d1);return a&&b?{n,d0:it.data,d1,f:b/a}:null}
+const media=l=>l.reduce((a,b)=>a+b,0)/l.length,mediana=l=>{const o=[...l].sort((a,b)=>a-b),k=o.length>>1;return o.length%2?o[k]:(o[k-1]+o[k])/2};
+const CRIT={media:["média",media],mediana:["mediana",mediana],menor:["menor preço",l=>Math.min(...l)]};
+function mapaCalc(M,refs,cfg){ // refs: [{i,r}]
+ const ok=refs.filter(x=>x.r.st!=="pend"),val=ok.filter(x=>!x.i.exc),un=val.map(x=>x.r.un),x={n:un.length,refs:refs.length,fora:[]};
+ if(!un.length)return x;
+ for(const k in CRIT)x[k]=arred(CRIT[k][1](un),cfg.casas);
+ x.base=mediana(un);x.cv=un.length>1?Math.sqrt(un.reduce((a,v)=>a+(v-media(un))**2,0)/(un.length-1))/media(un)*100:null;x.sug=x.cv==null?"":x.cv<=cfg.cv?"media":"mediana";if(ok.length>=3)x.fora=ok.filter(y=>Math.abs(y.r.un/x.base-1)*100>cfg.lim+1e-9).map(y=>y.i.id);
+ if(CRIT[M.crit]){x.val=x[M.crit];
+  if(M.qtd>0){if(cfg.periodo==="ambos"){x.ant=arred(CRIT[M.crit][1](val.map(y=>y.r.ant)),cfg.casas);if(M.qa!=null&&M.qa<=M.qtd)x.tot=arred(arred(x.ant*M.qa,2)+arred(x.val*(M.qtd-M.qa),2),2)}else x.tot=arred(x.val*M.qtd,2)}}
+ return x}
+// planilha .xlsx: folhas [{nome, larg:[...], linhas:[[célula]]}], célula = valor ou {v, f, s}
+const EST={n:0,tit:1,cab:2,rs:3,rs4:4,pct:5,neg:6,rsn:7,num:8,sub:9,link:10};
+function xlsx(folhas){const X=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N="http://schemas.openxmlformats.org/",M=N+"spreadsheetml/2006/main",R=N+"officeDocument/2006/relationships";
+ const cel=(c,l,k)=>{if(c==null||c==="")return"";const o=typeof c==="object"?c:{v:c},ref=coluna(k)+(l+1),st=` s="${EST[o.s]??0}"`;if(o.v==null||o.v==="")return`<c r="${ref}"${st}/>`;
+  return typeof o.v==="number"?`<c r="${ref}"${st}>${o.f?`<f>${X(o.f)}</f>`:""}<v>${o.v}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${X(o.v).slice(0,32000)}</t></is></c>`};
+ const hl=folhas.map(f=>f.linhas.flatMap((l,n)=>l.flatMap((c,k)=>c&&c.h?[[coluna(k)+(n+1),c.h]]:[]))),fs=folhas.map((f,n0)=>`${H}<worksheet xmlns="${M}" xmlns:r="${R}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${f.larg.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${f.linhas.map((l,n)=>`<row r="${n+1}"${l.alt?` ht="${l.alt}" customHeight="1"`:""}>${l.map((c,k)=>cel(c,n,k)).join("")}</row>`).join("")}</sheetData>${(f.juntar||[]).length?`<mergeCells count="${f.juntar.length}">${f.juntar.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:""}${hl[n0].length?`<hyperlinks>${hl[n0].map((h,k)=>`<hyperlink ref="${h[0]}" r:id="rId${k+1}"/>`).join("")}</hyperlinks>`:""}<pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`);
+ const fonte=(b,z,c)=>`<font>${b?"<b/>":""}<sz val="${z}"/><color rgb="FF${c}"/><name val="Calibri"/></font>`,xf=(n,f,p,b,h="")=>`<xf numFmtId="${n}" fontId="${f}" fillId="${p}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"${h}/></xf>`;
+ const est=`${H}<styleSheet xmlns="${M}"><numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="&quot;R$&quot;\\ #,##0.00##"/><numFmt numFmtId="166" formatCode="0.00##"/></numFmts><fonts count="5">${fonte(0,11,"000000")}${fonte(1,15,"0A5C49")}${fonte(1,11,"FFFFFF")}${fonte(1,11,"000000")}<font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A5C49"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBE6"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFC9D6D2"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">${xf(0,0,0,1)}${xf(0,1,0,0).replace(' wrapText="1"',"")}${xf(0,2,2,0)}${xf(164,0,0,1)}${xf(165,0,0,1)}${xf(10,0,0,1)}${xf(0,3,0,1)}${xf(164,3,3,1)}${xf(166,0,0,1)}${xf(0,3,3,0)}${xf(0,4,0,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const T="application/vnd.openxmlformats-officedocument.spreadsheetml.",arq=[["[Content_Types].xml",`${H}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/>${fs.map((_,k)=>`<Override PartName="/xl/worksheets/sheet${k+1}.xml" ContentType="${T}worksheet+xml"/>`).join("")}</Types>`],
+  ["_rels/.rels",`${H}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ["xl/workbook.xml",`${H}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${folhas.map((f,k)=>`<sheet name="${X(f.nome)}" sheetId="${k+1}" r:id="rId${k+1}"/>`).join("")}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+  ["xl/_rels/workbook.xml.rels",`${H}<Relationships xmlns="${N}package/2006/relationships">${folhas.map((_,k)=>`<Relationship Id="rId${k+1}" Type="${R}/worksheet" Target="worksheets/sheet${k+1}.xml"/>`).join("")}<Relationship Id="rId${folhas.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+  ["xl/styles.xml",est],...hl.flatMap((l,k)=>l.length?[[`xl/worksheets/_rels/sheet${k+1}.xml.rels`,`${H}<Relationships xmlns="${N}package/2006/relationships">${l.map((h,j)=>`<Relationship Id="rId${j+1}" Type="${R}/hyperlink" Target="${X(h[1])}" TargetMode="External"/>`).join("")}</Relationships>`]]:[]),...fs.map((x,k)=>[`xl/worksheets/sheet${k+1}.xml`,x])];
+ return zipar(arq)}
+function coluna(k){let c="";for(k++;k;k=Math.floor((k-1)/26))c=String.fromCharCode(65+(k-1)%26)+c;return c}
+function zipar(arq){const te=new TextEncoder(),tab=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=tab[(c^x)&255]^c>>>8;return~c>>>0},P=[],D=[];let pos=0;
+ for(const[nome,txt]of arq){const n=te.encode(nome),d=te.encode(txt),h=new DataView(new ArrayBuffer(30)),z=new DataView(new ArrayBuffer(46)),c=crc(d);
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,2048,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  z.setUint32(0,0x02014b50,true);z.setUint16(4,20,true);z.setUint16(6,20,true);z.setUint16(8,2048,true);z.setUint16(14,33,true);z.setUint32(16,c,true);z.setUint32(20,d.length,true);z.setUint32(24,d.length,true);z.setUint16(28,n.length,true);z.setUint32(42,pos,true);
+  P.push(h.buffer,n,d);D.push(z.buffer,n);pos+=30+n.length+d.length}
+ const t=D.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arq.length,true);e.setUint16(10,arq.length,true);e.setUint32(12,t,true);e.setUint32(16,pos,true);
+ return[...P,...D,e.buffer]}
+const LIM=[180000,360000,720000,1800000,3600000,4800000],DAS={
+ I:[[4,0,12.74,2.76,34],[7.3,5940,12.74,2.76,34],[9.5,13860,12.74,2.76,33.5],[10.7,22500,12.74,2.76,33.5],[14.3,87300,12.74,2.76,33.5],[19,378000,28.27,6.13]],
+ II:[[4.5,0,11.51,2.49,32],[7.8,5940,11.51,2.49,32],[10,13860,11.51,2.49,32],[11.2,22500,11.51,2.49,32],[14.7,85500,11.51,2.49,32],[30,720000,20.96,4.54]],
+ III:[[6,0,12.82,2.78,33.5],[11.2,9360,14.05,3.05,32],[13.5,17640,13.64,2.96,32.5],[16,35640,13.64,2.96,32.5],[21,125640,12.82,2.78,33.5],[33,648000,16.03,3.47]],
+ IV:[[4.5,0,17.67,3.83,44.5],[9,8100,20.55,4.45,40],[10.2,12420,19.73,4.27,40],[14,39780,18.9,4.1,40],[22,183780,18.08,3.92,40],[33,828000,20.55,4.45]],
+ V:[[15.5,0,14.1,3.05,14],[18,4500,14.1,3.05,17],[19.5,9900,14.92,3.23,19],[20.5,17100,15.74,3.41,21],[23,62100,14.1,3.05,23.5],[30.5,540000,16.44,3.56]]};
+const anexosDe=t=>t==="S"?["III","IV","V"]:["I","II"];
+function dasEfetivo(anexo,rbt,tipo){ // percentuais efetivos; loc null na 6ª faixa, em que ISS/ICMS sai do DAS
+ if(!DAS[anexo]||!anexosDe(tipo).includes(anexo)||!(rbt>0)||rbt>LIM[5])return null;
+ const f=LIM.findIndex(l=>rbt<=l),[a,d,c,p,l]=DAS[anexo][f],ef=(rbt*a/100-d)/rbt*100,o=v=>arred(v,4),teto=f===4&&{III:[14.92537,19.28,4.18],IV:[12.5,30.13,6.54]}[anexo];
+ if(teto&&ef>teto[0])return{faixa:5,ef:o(ef),cofins:o((ef-5)*teto[1]/100),pis:o((ef-5)*teto[2]/100),loc:5};
+ return{faixa:f+1,ef:o(ef),cofins:o(ef*c/100),pis:o(ef*p/100),loc:l==null?null:Math.min(tipo==="S"?5:100,o(ef*l/100))}}
+function calc(it,cfg){
+ const r={st:"pend",falta:[],un:null,tot:null,orig:null,taxas:null,mem:null,motivo:"",fx:it.preco>0?correcao(it,cfg):null},q=it.qtd;const p=r.fx?it.preco*r.fx.f:it.preco,pA=r.fx?arred(p,cfg.casas):p;r.pc=p;r.ant=pA;
+ if(!(p>0))r.falta.push("preço");if(!(q>0))r.falta.push("quantidade");
+ if(p>0&&q>0)r.orig=arred(it.preco*q,2);
+ const manter=cfg.periodo==="antes"?"Execução e pagamento no regime anterior":it.trat==="novo"?"Preço já contempla a nova tributação":it.regime==="sn"?"Empresa do Simples Nacional ou MEI com recolhimento no DAS":"";
+ if(manter){if(r.falta.length)return r;return{...r,st:"mant",motivo:manter,un:pA,tot:r.fx?arred(pA*q,2):r.orig}}
+ const R=REG[it.regime],nv=novasItem(it,cfg),fora=it.regime==="snr"&&it.trat!=="esp",das=fora?dasEfetivo(it.anexo,it.rbt,it.tipo):null,geral=it.tipo==="S"?cfg.iss:cfg.icms;
+ const t={pis:it.pis??(das?das.pis:R.pis),cofins:it.cofins??(das?das.cofins:R.cofins),loc:it.loc??(fora?(das?das.loc??geral:null):geral),cbs:it.cbs??nv.cbs,ibs:it.ibs??nv.ibs};
+ r.taxas=t;r.das=das;
+ if(it.trat==="esp"){for(const[k,n]of[["pis","PIS"],["cofins","Cofins"],["cbs","CBS"],["ibs","IBS"]])if(it[k]==null)r.falta.push(n+" do item")}
+ else if(fora&&!das&&(t.pis==null||t.cofins==null||t.loc==null)){r.falta.push(`anexo e receita bruta de 12 meses do Simples, ou PIS, Cofins e ${it.tipo==="S"?"ISS":"ICMS"} efetivos do DAS`)}
+ else{if(t.pis==null)r.falta.push("PIS efetivo");if(t.cofins==null)r.falta.push("Cofins efetiva")}
+ if(t.loc==null&&!(fora&&!das))r.falta.push(it.tipo==="S"?"alíquota de ISS":"alíquota de ICMS");
+ let qa=0;if(cfg.periodo==="ambos"){qa=it.qa??(it.map?0:null);if(qa==null)r.falta.push("quantidade no regime anterior");else if(q>0&&qa>q)r.falta.push("quantidade anterior menor ou igual à total")}
+ if(t.pis!=null&&t.cofins!=null&&t.loc!=null&&t.pis+t.cofins+t.loc>=100)r.falta.push("alíquotas que somem menos de 100%");
+ if(r.falta.length)return r;
+ r.mem=recompor(p,t.pis,t.cofins,t.loc,t.cbs,t.ibs);r.un=arred(r.mem.total,cfg.casas);r.qa=qa;
+ r.tot=arred(arred(pA*qa,2)+arred(r.un*(q-qa),2),2);r.st="ok";return r}
+function cenarios(it,cfg){const c=calc(it,cfg),t=c.taxas;if(!t||!(it.preco>0)||t.loc==null)return[];
+ return[["Cumulativo, 3,65%",.65,3],["65% da alíquota nominal, 6,0125% (exemplo do guia)",1.0725,4.94],["Não cumulativo sem créditos, 9,25%",1.65,7.6]].map(([n,a,b])=>[n,arred(recompor(c.pc,a,b,t.loc,t.cbs,t.ibs).total,cfg.casas)])}
+function lerId(s){s=String(s).trim();
+ let m=s.match(/([0-9A-Za-z]{12}\d{2})-1-(\d+)\/(\d{4})/);if(m)return{cnpj:m[1].toUpperCase(),ano:m[3],seq:+m[2]};
+ m=s.match(/\/contratos\/([0-9A-Za-z]{12}\d{2})\/(\d{4})\/(\d+)/);if(m)return{contrato:true,cnpj:m[1].toUpperCase(),ano:m[2],seq:+m[3]};
+ m=s.match(/([0-9A-Za-z]{12}\d{2})-2-(\d+)\/(\d{4})/);if(m)return{contrato:true,cnpj:m[1].toUpperCase(),ano:m[3],seq:+m[2]};
+ m=s.match(/\/(?:editais|compras|atas)\/([0-9A-Za-z]{12}\d{2})\/(\d{4})\/(\d+)/)||s.match(/\/orgaos\/([0-9A-Za-z]{12}\d{2})\/compras\/(\d{4})\/(\d+)/)||s.match(/^([0-9A-Za-z]{12}\d{2})\/(\d{4})\/(\d+)$/);
+ return m?{cnpj:m[1].toUpperCase(),ano:m[2],seq:+m[3]}:null}
+function lerRegime(s){s=String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ if(/simples|mei\b|das\b/.test(s))return/regular/.test(s)?"snr":"sn";if(/presumido|(^|[^o] )cumulativo/.test(s)&&!/nao cumul/.test(s))return"lp";if(/real|nao cumul/.test(s))return"lr";return"ni"}
+function lerCola(txt){const ok=[],ruim=[];
+ txt.split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const c=l.split(l.includes("\t")?"\t":";").map(x=>x.trim().replace(/^"|"$/g,""));
+  const preco=num(c[4]),qtd=num(c[2]);
+  if(i===0&&preco==null&&/descri|item|produto/i.test(c[0]))return;
+  if(!c[0]||!(preco>0)||!(qtd>0)){ruim.push(i+1);return}
+  ok.push({desc:c[0],tipo:/^s/i.test(c[1])?"S":"M",qtd,un:c[3]||"",preco,cnpj:c[5]?fmtCnpj(c[5]):"",regime:lerRegime(c[6])})});return{ok,ruim}}
+function candidatos(itens,resultados){const out=[];
+ for(const i of itens){const base={num:i.numeroItem,desc:i.descricao||"",tipo:i.materialOuServico==="S"?"S":"M",un:i.unidadeMedida||""};
+  const rs=(resultados[i.numeroItem]||[]).filter(r=>!r.dataCancelamento&&r.valorUnitarioHomologado>0);
+  if(rs.length)for(const r of rs)out.push({...base,qtd:r.quantidadeHomologada??i.quantidade,preco:r.valorUnitarioHomologado,cnpj:r.tipoPessoa==="PF"?"":fmtCnpj(r.niFornecedor),emp:r.nomeRazaoSocialFornecedor||"",data:(r.dataResultado||"").slice(0,10),est:false});
+  else out.push({...base,qtd:i.quantidade,preco:i.valorUnitarioEstimado>0?i.valorUnitarioEstimado:null,cnpj:"",emp:"",data:"",est:true,temRes:!!i.temResultado,ativo:semFim(i)})}
+ return out}
+const semAcento=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+async function lerZip(f){ // índice do ZIP, sem carregar o arquivo inteiro na memória
+ const ini=Math.max(0,f.size-65557),v=new DataView(await f.slice(ini).arrayBuffer());let e=v.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error("zip");const n=v.getUint16(e+10,true),tam=v.getUint32(e+12,true),pos=v.getUint32(e+16,true),d=new DataView(await f.slice(pos,pos+tam).arrayBuffer()),o={};
+ for(let i=0,k=0;k<n;k++){if(d.getUint32(i,true)!==0x02014b50)throw new Error("zip");const l=d.getUint16(i+28,true);
+  o[new TextDecoder().decode(new Uint8Array(d.buffer,i+46,l)).split("/").pop().toLowerCase()]={met:d.getUint16(i+10,true),c:d.getUint32(i+20,true),t:d.getUint32(i+24,true),p:d.getUint32(i+42,true)};
+  i+=46+l+d.getUint16(i+30,true)+d.getUint16(i+32,true)}
+ return o}
+function campos(l){if(!l.includes('"'))return l.split(",");const r=[];let c="",q=false;for(let i=0;i<l.length;i++){const h=l[i];if(q){if(h==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===","){r.push(c);c=""}else c+=h}r.push(c);return r}
+async function linhas(f,ent,cb,prog){ // lê o CSV aos poucos; cb(campos, cabeçalho)
+ let st;if(ent.f)st=ent.f.stream();else{const h=new DataView(await f.slice(ent.p,ent.p+30).arrayBuffer()),ini=ent.p+30+h.getUint16(26,true)+h.getUint16(28,true);st=f.slice(ini,ini+ent.c).stream()}if(ent.met===8)st=st.pipeThrough(new DecompressionStream("deflate-raw"));
+ const rd=st.getReader(),td=new TextDecoder();let b="",cab=null,tam=0,lidos=0,marca=Date.now(),a=0,de=0,asp=false;
+ const linha=l=>{if(l.endsWith("\r"))l=l.slice(0,-1);if(!l)return;const c=campos(l);if(!cab){cab={};tam=c.length;c.forEach((n,i)=>{n=n.replace("\ufeff","");if(!(n in cab))cab[n]=i})}else if(c.length===tam)cb(c,cab)};
+ for(;;){const{done,value}=await rd.read();if(value){lidos+=value.length;b+=td.decode(value,{stream:true})}if(done)b+=td.decode()+"\n";
+  let pa=b.indexOf('"',de);for(;;){const n=b.indexOf("\n",de);if(n<0)break;while(pa>=0&&pa<n){asp=!asp;pa=b.indexOf('"',pa+1)}de=n+1;
+   if(asp){if(de-a>1e5){de=b.indexOf("\n",a)+1;a=de;asp=false;pa=b.indexOf('"',de)}continue} // aspa solta: descarta só a primeira linha
+   linha(b.slice(a,n));a=de}
+  if(done)return;b=b.slice(a);de-=a;a=0;
+  if(Date.now()-marca>150){prog&&prog(Math.min(1,lidos/ent.t));await new Promise(r=>setTimeout(r));marca=Date.now()}}}
+const MAXT=20000;
+async function buscaTce(arqs,texto,desde,prog){
+ const re=semAcento(texto).split(/\s+/).filter(Boolean).map(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(/\d$/.test(t)?"(?!\\d)":/[a-z]$/.test(t)?"(s|es)?(?![a-z])":""))),out=[],vistos=new Set();let cheio=false;
+ const chave=(c,h)=>[c[h.CD_ORGAO],c[h.CD_TIPO_MODALIDADE],c[h.NR_LICITACAO],c[h.ANO_LICITACAO]].join("|");
+ for(const[k,{f,z}]of arqs.entries()){const pg=(a,b)=>x=>prog&&prog((k+a+x*(b-a))/arqs.length),ach=new Map();let n=0;
+  await linhas(f,z["item.csv"],(c,h)=>{const p=+c[h.VL_UNITARIO_HOMOLOGADO];if(!(p>0)||/^[DRFN]$/.test(c[h.TP_RESULTADO_ITEM]))return;const d=semAcento(c[h.DS_ITEM]);if(!re.every(x=>x.test(d)))return;
+   if(n>=MAXT){cheio=true;return}n++;const id=chave(c,h);(ach.get(id)||ach.set(id,[]).get(id)).push({num:c[h.NR_ITEM],lote:c[h.NR_LOTE],desc:c[h.DS_ITEM].replace(/\s+/g," ").trim(),rel:re.every(x=>x.test(d.replace(/\s+/g," ").trim().slice(0,80))),qtd:+c[h.QT_ITENS]||null,un:c[h.SG_UNIDADE_MEDIDA],preco:p,cnpj:c[h.TP_DOCUMENTO]==="J"?fmtCnpj(c[h.NR_DOCUMENTO]):""})},pg(0,.75));
+  if(ach.size)await linhas(f,z["licitacao.csv"],(c,h)=>{const id=chave(c,h),l=ach.get(id);if(!l)return;ach.delete(id);const data=(c[h.DT_HOMOLOGACAO]||c[h.DT_ADJUDICACAO]||"").slice(0,10);if(!data||data<desde||vistos.has(id))return;vistos.add(id);
+   const ob=c[h.TP_OBJETO],nome=c[h.NM_ORGAO],lk=c[h.LINK_LICITACON_CIDADAO]||"",ref=`${c[h.CD_TIPO_MODALIDADE]} ${c[h.NR_LICITACAO]}/${c[h.ANO_LICITACAO]}`;
+   for(const i of l)out.push({...i,emp:"",data,est:false,tipo:ob==="OUS"||ob==="OSE"?"S":"M",obj:ob,orgao:nome,ref,fonte:`Licitacon, ${nome}, ${ref}, lote ${i.lote}, item ${i.num}`,link:lk.startsWith("https://portal.tce.rs.gov.br/")?lk:""})},pg(.75,1))}
+ out.sort((a,b)=>b.rel-a.rel||(a.data<b.data?1:a.data>b.data?-1:a.preco-b.preco));return{l:out,cheio}}
+function fornecedoresDe(ctrs){const m=new Map();for(const c of ctrs){const k=limpaCnpj(c.niFornecedor);if(c.receita||c.tipoPessoa!=="PJ"||!cnpjOk(k))continue;const f=m.get(k)||m.set(k,{cnpj:fmtCnpj(k),emp:c.nomeRazaoSocialFornecedor||"",ns:[],data:"",vig:"",valor:0}).get(k);
+ f.ns.push(c.numeroContratoEmpenho+"/"+c.anoContrato);f.valor+=c.valorGlobal||c.valorInicial||0;const a=(c.dataAssinatura||"").slice(0,10),v=(c.dataVigenciaFim||"").slice(0,10);if(a&&(!f.data||a<f.data))f.data=a;if(v>f.vig)f.vig=v}
+ return[...m.values()]}
+// só atribui sozinho quando nenhum item tem resultado e há uma única empresa nos contratos
+function empresaUnica(itens,fs){return fs.length===1&&!itens.some(i=>i.temResultado)?fs[0]:null}
+const semFim=i=>![3,4,5].includes(i.situacaoCompraItem??i.situacaoCompraItemId);
+function porContrato(c,f){return{...c,cnpj:f.cnpj,emp:f.emp,data:f.data,vig:f.vig,oc:(f.ns.length>1?"contratos ":"contrato ")+f.ns.slice(0,3).join(", ")+(f.ns.length>3?" e outros":"")}}
+function regimeReceita(d){ // resposta da BrasilAPI
+ if(d.opcao_pelo_mei===true)return{r:"sn",f:"optante do MEI na base da Receita"};
+ if(d.opcao_pelo_simples===true)return{r:"sn",f:"optante do Simples na base da Receita"};
+ const l=(d.regime_tributario||[]).filter(x=>x&&x.ano).sort((a,b)=>b.ano-a.ano)[0];
+ if(l){const r=lerRegime(l.forma_de_tributacao);return{r,f:l.forma_de_tributacao+" em "+l.ano+", último ano na base da Receita, confirme se ainda vale"}}
+ return{r:"ni",f:"não optante do Simples; lucro real ou presumido não informado pela Receita"}}
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=(v,a=2,b=a)=>v==null?"":v.toLocaleString("pt-BR",{minimumFractionDigits:a,maximumFractionDigits:b});
+const rs=(v,c=2)=>v==null?"–":"R$ "+nf(v,2,Math.max(2,c));
+const pc=v=>nf(v,2,4)+"%",dt=s=>s?s.split("-").reverse().join("/"):"";
+const CH="precos-reforma-v1";let cfg={...PADRAO},itens=[],cand=[],alvo=null,brutos={i:[],r:{}},seqId=1,mapas=[];
+function salvar(){try{localStorage.setItem(CH,JSON.stringify({cfg,itens,mapas}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(CH)||"null");if(s){cfg={...PADRAO,...s.cfg};itens=s.itens||[];mapas=s.mapas||[];seqId=Math.max(0,...itens.map(i=>i.id))+1}}catch(e){}
+const msg=(el,t,c="")=>{$(el).innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`:""};
+function vespera(){const d=new Date(cfg.virada+"T12:00:00");d.setDate(d.getDate()-1);return d.toLocaleDateString("pt-BR")}
+
+function mostraCfg(){
+ $$("[data-cfg]").forEach(e=>{const v=cfg[e.dataset.cfg];if(e.type==="checkbox")e.checked=v;else e.value=typeof v==="number"&&e.tagName!=="SELECT"?nf(v,0,4):v??""});
+ $$("[name=periodo]").forEach(e=>e.checked=e.value===cfg.periodo);textosCfg()}
+function textosCfg(){
+ $("[data-v=depois]").textContent="A partir de "+dt(cfg.virada);$("[data-v=antes]").textContent="Tudo até "+vespera();
+ const n=novas(cfg);$("#efet").textContent=`Alíquotas aplicadas: CBS ${pc(n.cbs)} e IBS ${pc(n.ibs)}, total de ${pc(n.cbs+n.ibs)}.`;
+ $("#meses").hidden=cfg.periodo!=="ambos";$("#qcorr").hidden=!cfg.indice;$("#idx").textContent=cfg.indice?`Calculada por dia, até ${dt(fimMes(ultimo(cfg.indice)))}, fim do último mês na tabela${idxOn[cfg.indice]===1?", conferida agora no IBGE":idxOn[cfg.indice]===0?". Não consegui consultar o IBGE agora":""}.${cfg.indice==="INPC"?" "+AV_INPC:""}`:"O Decreto 6.871/2022 permite corrigir pelo IPCA (art. 5º, § 1º)."}
+const idxOn={},AV_INPC="O Decreto 6.871/2022 prevê o IPCA. Se usar o INPC, justifique no processo.";
+async function buscaIndice(n){if(!n||n in idxOn)return;idxOn[n]=2;try{const d=await pega(`https://servicodados.ibge.gov.br/api/v3/agregados/${n==="IPCA"?1737:1736}/periodos/-120/variaveis/${n==="IPCA"?2266:2289}?localidades=N1[all]`),t=d[0].resultados[0].series[0].serie;let k=0;for(const m in t)if(/^\d{6}$/.test(m)&&+t[m]>0){IDX[n][m]=+t[m];k++}
+  if(!k)throw 0;idxOn[n]=1;try{localStorage.setItem(CH+"-idx",JSON.stringify(IDX))}catch(x){}}catch(x){idxOn[n]=0}textosCfg();tudo()}
+try{const t=JSON.parse(localStorage.getItem(CH+"-idx")||"null");if(t)for(const n in IDX)for(const m in t[n]||{})if(/^\d{6}$/.test(m)&&t[n][m]>0)IDX[n][m]=t[n][m]}catch(e){}
+
+document.addEventListener("input",e=>{const k=e.target.dataset.cfg;if(!k)return;const t=e.target;
+ if(t.type==="checkbox")cfg[k]=t.checked;else if(k==="casas")cfg[k]=+t.value;else if(k==="virada"){if(!t.value)return;cfg[k]=t.value}else if(k==="processo"||k==="ato"||k==="corr"||k==="indice"||k==="pesq"||k==="resp"){cfg[k]=t.value;if(k==="indice")buscaIndice(t.value)}
+ else{cfg[k]=num(t.value);if(cfg[k]==null&&PADRAO[k]!=null)cfg[k]=PADRAO[k]}
+ textosCfg();tudo()});
+$("#periodo").addEventListener("change",e=>{cfg.periodo=e.target.value;textosCfg();tudo()});
+$("#padrao").onclick=()=>{for(const k of["cbs","ibs","redutor","virada","casas","governo","redIbs","lim","cv"])cfg[k]=PADRAO[k];mostraCfg();tudo()};
+$("#repartir").onclick=()=>{const a=num($("#mA").value),d=num($("#mD").value);if(a==null||d==null||a+d<=0){msg("#lmsg","Informe os meses em cada regime para repartir as quantidades.","w");return}
+ itens.forEach(i=>{if(i.qtd>0){i.qa=arred(i.qtd*a/(a+d),4);const c=$(`#i${i.id} [data-f=qa]`);if(c)c.value=nf(i.qa,0,4)}});msg("#lmsg","Quantidades repartidas por meses. Confira o resultado em cada item.");tudo()};
+
+function adicionar(l){l.forEach(x=>itens.push({id:seqId++,desc:"",tipo:"M",qtd:1,un:"",preco:null,cnpj:"",emp:"",regime:"ni",trat:"conv",red:0,decl:"",anexo:"",rbt:null,conf:{},map:null,exc:false,mot:"",semcorr:"",oc:"",vig:"",igual:false,data:"",fonte:"",link:"",cons:"",est:false,pis:null,cofins:null,loc:null,cbs:null,ibs:null,qa:null,rf:"",...x}));desenha();tudo()}
+function desenha(){
+ $("#lista").innerHTML=itens.length?itens.map(i=>`<div class="item" id="i${i.id}" data-id="${i.id}">
+<div class="r1"><label>Descrição<input data-f="desc" value="${esc(i.desc)}"></label>
+<label>Tipo<select data-f="tipo"><option value="M"${i.tipo==="M"?" selected":""}>Material</option><option value="S"${i.tipo==="S"?" selected":""}>Serviço</option></select></label>
+<label>Quantidade<input data-f="qtd" inputmode="decimal" value="${nf(i.qtd,0,4)}"></label><label>Unidade<input data-f="un" value="${esc(i.un)}"></label>
+<label>Preço unitário (R$)<input data-f="preco" inputmode="decimal" value="${nf(i.preco,2,4)}"></label></div>
+<div class="r2"><label>CNPJ da empresa<input data-f="cnpj" value="${esc(i.cnpj)}" placeholder="00.000.000/0000-00" autocomplete="off"></label>
+<label>Regime tributário<select data-f="regime">${Object.entries(REG).map(([k,r])=>`<option value="${k}"${i.regime===k?" selected":""}>${r.n}</option>`).join("")}</select></label>
+<label>Situação do preço<select data-f="trat">${[["conv","Preço antigo, converter"],["novo","Já inclui CBS e IBS, manter"],["esp","Tributação especial, informar alíquotas"]].map(([k,n])=>`<option value="${k}"${i.trat===k?" selected":""}>${n}</option>`).join("")}</select></label>
+<label data-qa>Qtd. até ${vespera().slice(0,5)}<input data-f="qa" inputmode="decimal" value="${nf(i.qa,0,4)}"></label></div>
+<div class="small" data-o="emp" style="margin-top:6px"></div>
+<div class="sn" data-o="sn" hidden><label>Como a empresa vai recolher CBS e IBS?<select data-f="decl">${[["","Ainda sem declaração da empresa"],["das","Dentro do DAS, com declaração recebida"],["fora","Por fora do DAS, com declaração recebida"]].map(([k,n])=>`<option value="${k}"${(i.decl||"")===k?" selected":""}>${n}</option>`).join("")}</select></label>
+<label data-fora>Anexo do Simples<select data-f="anexo"></select></label><label data-fora>Receita bruta de 12 meses (R$)<input data-f="rbt" inputmode="decimal" value="${nf(i.rbt,2)}" placeholder="Informe"></label><p class="small" data-o="das"></p></div>
+<div data-o="res"></div><div class="conf" data-o="al"></div>
+<details data-d="txt"><summary>Textos para o processo e para a empresa</summary><div data-o="txt"></div></details>
+<details><summary>Ver cálculo e ajustar alíquotas</summary><p class="small" style="margin:0">Deixe em branco para usar o padrão mostrado em cinza.</p>
+<div class="rates">${[["pis","PIS (%)"],["cofins","Cofins (%)"],["loc","ISS ou ICMS (%)"],["cbs","CBS final (%)"],["ibs","IBS final (%)"]].map(([k,n])=>`<label>${n}<input data-f="${k}" inputmode="decimal" value="${nf(i[k],0,4)}"></label>`).join("")}
+<label>Redução legal de CBS/IBS<select data-f="red">${[[0,"Nenhuma"],[30,"30%, profissões regulamentadas"],[50,"50%, construção civil e imóveis"],[60,"60%, saúde, educação e outros"],[100,"100%, alíquota zero"]].map(([k,n])=>`<option value="${k}"${(i.red||0)===k?" selected":""}>${n}</option>`).join("")}</select></label><label>Correção pela inflação<select data-f="semcorr"><option value="">Seguir os dados da contratação</option><option value="1"${i.semcorr?" selected":""}>Não corrigir este preço</option></select></label><label>Data do preço<input type="date" data-f="data" value="${esc(i.data)}"></label><label>Fonte<input data-f="fonte" value="${esc(i.fonte)}" placeholder="Órgão e nº"></label><label style="grid-column:1/-1">Link da fonte<input data-f="link" type="url" value="${esc(i.link||linkDe(i))}" placeholder="https://"></label><label>Data da consulta<input type="date" data-f="cons" value="${esc(i.cons||"")}"></label></div><div data-o="mem"></div></details></div>`).join(""):`<div class="vazio">Nenhum item ainda. Busque no PNCP ou no Licitacon, ou digite um item acima.</div>`;
+ $("#limpar").hidden=$("#foot").hidden=!itens.length}
+const txFx=x=>`${x.n}, pro rata die, de ${dt(x.d0)} a ${dt(x.d1)}, fator ${nf(x.f,6)}`;
+function memoria(i,r){const m=r.mem,t=r.taxas,L=i.tipo==="S"?"ISS":"ICMS",l=(n,v,c="")=>`<tr class="${c}"><td>${n}</td><td class="n">${v}</td></tr>`;
+ return`<div class="mem"><table><tr><th>Preço original</th><th class="n">${rs(i.preco,4)}</th></tr>${r.fx?l(`Corrigir pelo ${txFx(r.fx)}`,(r.pc<i.preco?"− ":"")+rs(Math.abs(r.pc-i.preco)))+l("Preço corrigido",rs(r.pc,4),"t"):""}${l("Retirar PIS "+pc(t.pis),"− "+rs(m.pis))}${l("Retirar Cofins "+pc(t.cofins),"− "+rs(m.cofins))}${l(`Retirar ${L} ${pc(t.loc)}`,"− "+rs(m.loc))}${l("Base econômica comparável",rs(m.bec),"t")}</table>
+<table><tr><th>Base econômica comparável</th><th class="n">${rs(m.bec)}</th></tr>${l("Somar CBS "+pc(t.cbs),rs(m.cbs))}${l("Somar IBS "+pc(t.ibs),rs(m.ibs))}${l(`Recompor ${L} ${pc(t.loc)}`,rs(m.loc2))}${l("Preço atualizado",rs(r.un,cfg.casas),"t")}</table></div>`}
+const OBS_SN="Se o fornecedor recolher CBS e IBS pelo regime regular, o preço precisa de análise própria (art. 41, § 3º, da LC 214/2025). Peça essa informação ao fornecedor.";
+const ehSN=i=>["sn","snr"].includes(i.regime),obsSN=i=>cfg.periodo!=="antes"&&ehSN(i)&&!i.decl?OBS_SN:"";
+const semRedutor=(i,r)=>r.st==="ok"&&i.regime==="snr"&&i.trat==="conv"&&cfg.governo&&(i.cbs==null||i.ibs==null)?calc(i,{...cfg,governo:false}).un:null;
+const conferido=(i,k,t)=>(i.conf||{})[k]===t;
+// cada ponto: ok (certo), f (falta preencher) ou c (a conferir). A marca vale só enquanto o texto do ponto não muda.
+function conferencia(i,r){const ok=[],P=[],novo=cfg.periodo!=="antes",conv=novo&&i.trat==="conv",L=i.tipo==="S"?"ISS":"ICMS",c=(k,t,sem)=>P.push({k,t,s:"c",sem,v:!sem&&conferido(i,k,t)});
+ if(r.falta.length)P.push({k:"falta",s:"f",t:"Falta informar: "+r.falta.join(", ")+"."});
+ if(i.preco>0&&i.qtd>0)ok.push("preço e quantidade preenchidos");
+ if(!i.cnpj)c("cnpj","Sem CNPJ. Informe a empresa, se ela for conhecida, ou registre no mapa de preços que não foi identificada.");
+ else if(!cnpjOk(i.cnpj))P.push({k:"cnpj",s:"f",t:"O CNPJ informado não é válido. Confira os números."});else ok.push("CNPJ válido"+(i.emp?", de "+i.emp:""));
+ if(novo&&i.trat==="novo")c("trat","O preço foi marcado como já atualizado. Tenha o documento que mostra que ele inclui CBS e IBS.");
+ if(novo&&i.trat==="esp")c("esp","Tributação especial: tenha o documento e a base legal das alíquotas informadas.");
+ if(conv&&i.regime==="ni")c("ni","Regime não identificado: o cálculo usa a hipótese de 3,65% de PIS/Cofins, "+(cfg.ato?"com parâmetros validados por "+cfg.ato:"que precisa de validação da Fazenda, uma vez para todos os itens")+". Compare os cenários no cálculo.");
+ if(conv&&i.regime==="lp")c("lp","Lucro Presumido: confirme em documento da contratação o regime e o PIS e a Cofins cobrados. O cálculo retira "+pc((i.pis??.65)+(i.cofins??3))+".");
+ if(conv&&i.regime==="lr")c("lr",i.pis==null&&i.cofins==null?"Lucro Real: sem créditos, o cálculo retira os 9,25% nominais. A orientação (item 5.1) pede para conferir a carga efetiva e informá-la, se houver documento.":"Lucro Real: tenha o documento que mostra o PIS e a Cofins efetivos informados.");
+ if(novo&&ehSN(i)){if(i.decl)ok.push(i.decl==="das"?"CBS e IBS dentro do DAS, conforme declaração":"CBS e IBS por fora do DAS, conforme declaração");else c("decl",OBS_SN+" Quando receber a resposta, escolha a opção no campo acima. Se não conseguir a resposta, marque aqui, e a justificativa registra essa limitação.")}
+ if(novo&&i.trat!=="novo"&&i.regime==="sn")c("sn","Simples ou MEI: o preço é mantido, sem conversão nem redutor. Prefira um preço compatível com o período de execução.");
+ if(conv&&i.regime==="snr"&&r.st==="ok"){const x=semRedutor(i,r);
+  c("das",`Confira no extrato do Simples (PGDAS-D) os percentuais efetivos retirados: PIS ${pc(r.taxas.pis)}, Cofins ${pc(r.taxas.cofins)} e ${L} ${pc(r.taxas.loc)}.`);
+  if(x!=null){if(cfg.ato)ok.push("redutor governamental validado por "+cfg.ato);else c("redutor",`O cálculo usa o redutor governamental porque o preço é para uma compra pública futura, e esta empresa é só a fonte do preço. A Fazenda valida esse critério uma vez, junto com os demais parâmetros. Sem o redutor, o preço seria ${rs(x,cfg.casas)}. Se a contratação for direta com esta mesma empresa, confirme o caso dela.`)}}
+ if(r.st==="ok"&&i.regime!=="snr")ok.push(`${L} de ${pc(r.taxas.loc)}`);
+ if(conv&&i.regime!=="sn"&&i.cbs==null){if(i.red)c("red",`Redução legal de ${i.red}%: confirme o enquadramento do ${i.tipo==="S"?"serviço (NBS)":"material (NCM)"} na LC 214/2025.`);
+  else if(ehObra(i))c("obra","Parece construção civil. O art. 261 da LC 214/2025 reduz CBS e IBS em 50% nesses serviços. Se for o caso, escolha a redução em Ver cálculo e ajustar alíquotas.");
+  else if(ehEnsino(i))c("ens","Parece serviço de ensino. O art. 129 da LC 214/2025 reduz CBS e IBS em 60% na educação do Anexo II, que inclui creche e pré-escola. Se for o caso, escolha a redução em Ver cálculo e ajustar alíquotas.")}
+ if(ehObra(i))c("ose",(i.obj==="OSE"?"Obra ou serviço de engenharia":"Se for obra ou serviço de engenharia")+": o art. 11 do Decreto 6.871/2022 manda usar primeiro o SINAPI ou o SICRO, com BDI e encargos sociais. Contratações similares são a terceira opção, e é só essa parte que o app cobre.");
+ if(i.obj&&!["COM","OUS","OSE"].includes(i.obj))c("tipo","O Licitacon não informa se este item é material ou serviço. Confira o campo Tipo, que define ICMS ou ISS.");
+ if(i.est)c("est","Este é o preço estimado do edital, não o homologado."+(i.igual?" O total dos itens é igual ao valor contratado.":""));
+ if(r.fx)ok.push("corrigido pelo "+txFx(r.fx));
+ else if(cfg.indice&&i.data&&i.trat!=="novo"&&!i.semcorr&&!nivel(cfg.indice,i.data)&&i.data<=fimMes(ultimo(cfg.indice)))c("idx",`O ${cfg.indice} de ${mesAno(i.data.slice(0,7).replace("-",""))} não está na tabela do app, e o preço não foi corrigido. Conecte à internet e recarregue a página.`);
+ if(!i.data)c("data",(cfg.indice?"Sem data do preço, por isso ele não foi corrigido. Informe":"Sem data do preço. Informe")+(" a data em Ver cálculo e ajustar alíquotas."));
+ else if(!velho(i.data,pesqDe(cfg)))ok.push("preço de "+dt(i.data)+", com menos de 1 ano na data da pesquisa");
+ else if(i.vig&&i.vig>=pesqDe(cfg))c("data",`Preço de ${dt(i.data)}, com mais de 1 ano. O contrato está vigente até ${dt(i.vig)}, e o Decreto 6.871/2022 aceita contratação similar em execução (art. 5º, II). Confira se ela continua em execução.`);
+ else c("data",`Preço de ${dt(i.data)}, com mais de 1 ano na data da pesquisa. O Decreto 6.871/2022 só aceita se a contratação ainda estiver em execução ou tiver terminado há menos de 1 ano (art. 5º, II) ou, por exceção, com justificativa e atualização do preço (art. 5º, § 4º).${i.semcorr||!r.fx&&i.trat!=="novo"?" Ele ainda não foi corrigido.":""}`);
+ if(!linkDe(i))c("link","Sem link da fonte. Cole o endereço da página em Ver cálculo e ajustar alíquotas, ou junte o documento ao processo.");
+ if(!i.fonte)c("fonte","Sem fonte do preço. Informe o órgão e o número em Ver cálculo e ajustar alíquotas.");
+ return{ok,P,ab:P.filter(p=>!p.v)}}
+function htmlConf(i,r){const C=conferencia(i,r),f=C.P.filter(p=>p.s==="f").length,c=C.ab.length-f;
+ return`<h4>Conferência: ${C.ab.length?[f&&f+" a preencher",c&&c+" a conferir"].filter(Boolean).join(" e "):"tudo certo"}</h4>${C.ok.length?`<p>Certo: ${esc(C.ok.join("; "))}.</p>`:""}<ul>${C.P.map(p=>p.s==="f"?`<li class="f">${esc(p.t)}</li>`:p.sem?`<li>${esc(p.t)}</li>`:`<li${p.v?' class="v"':""}><label><input type="checkbox" data-k="${p.k}"${p.v?" checked":""}><span>${p.v?"Conferido. ":""}${esc(p.t)}</span></label></li>`).join("")}</ul>`}
+const FIM=" A estimativa não vincula o regime fiscal do futuro licitante.";
+function justificativa(i,r,semLink){if(r.st==="pend")return"";
+ const L=i.tipo==="S"?"ISS":"ICMS",m=r.mem,t=r.taxas,p=rs(r.pc,4),O=r.fx?"corrigido":"original",emp=i.emp||i.cnpj?`A empresa ${i.emp||"[nome da empresa]"}${i.cnpj?", CNPJ "+i.cnpj+",":""}`:"A empresa [nome e CNPJ]",
+  ori=`Referência: ${i.fonte||"[indicar a fonte]"}${!semLink&&linkDe(i)?` (${linkDe(i)}${consTxt(i)})`:""}${i.data?", de "+dt(i.data):""}, com preço ${i.est?"estimado":"unitário"} de ${rs(i.preco,4)}. ${r.fx?`O preço foi corrigido pelo ${txFx(r.fx)}, e passou a ${p}. `:""}`;
+ if(cfg.periodo==="antes")return ori+`Como a execução e os fatos geradores estão previstos até ${vespera()}, foi mantido o preço ${O}, formado na sistemática tributária aplicável ao período.`;
+ if(i.trat==="novo")return ori+"Não foi realizada conversão, porque o preço já considera a tributação do período de execução, conforme [indicar o documento]. Foi mantido o valor original.";
+ if(i.regime==="sn")return ori+(i.decl==="das"?`${emp} é optante do Simples Nacional e declarou que recolherá CBS e IBS pelo regime unificado (DAS), conforme declaração anexa. Por essa razão, não foi realizada a conversão do preço nem aplicado o redutor governamental, conforme o art. 472, parágrafo único, III, da LC nº 214/2025, mantendo-se o valor ${O} de ${p} como referência.`
+  :`${emp} ${i.rf?"consta na base da Receita Federal como optante do Simples Nacional ou do MEI":"foi informada como optante do Simples Nacional ou do MEI"}. Por essa razão, o valor ${O} de ${p} foi mantido como referência, sem conversão nem redutor governamental, conforme o art. 472, parágrafo único, III, da LC nº 214/2025. ${conferencia(i,r).P.some(q=>q.k==="decl"&&q.v)?"Não foi obtida declaração da empresa sobre a forma de recolhimento de CBS e IBS, o que se registra como limitação da pesquisa.":"[Anexar a declaração da empresa sobre a forma de recolhimento de CBS e IBS ou registrar que ela não foi obtida.]"}`);
+ const man=["pis","cofins","loc"].some(k=>i[k]!=null),red=i.red&&i.trat==="conv"?`, com a redução legal de ${i.red}% [indicar o artigo e o anexo da LC nº 214/2025]`:"",gov=cfg.governo&&i.trat==="conv"&&(i.cbs==null||i.ibs==null)?`, já considerado o redutor governamental de ${pc(cfg.redutor)}`:"",
+  conta=`Do preço ${O} de ${p} foram retirados PIS de ${pc(t.pis)}, Cofins de ${pc(t.cofins)} e ${L} de ${pc(t.loc)}`,
+  soma=` Sobre a base econômica comparável de ${rs(m.bec)} foram somados CBS de ${pc(t.cbs)} e IBS de ${pc(t.ibs)}${gov}${red}, e recomposto o ${L}, sem apropriação de créditos tributários. O preço unitário atualizado é de ${rs(r.un,cfg.casas)}.${cfg.periodo==="ambos"&&r.qa>0?` A conversão alcança a quantidade executada a partir de ${dt(cfg.virada)}, e as ${nf(r.qa,0,4)} unidades anteriores mantêm o preço ${O}.`:""}`;
+ if(i.regime==="snr"){const x=semRedutor(i,r);
+  return ori+(i.decl==="fora"?`${emp} é optante do Simples Nacional e declarou que recolherá CBS e IBS pelo regime regular, por fora do DAS, nos termos do art. 41, § 3º, da LC nº 214/2025, conforme declaração anexa. `:`${emp} é optante do Simples Nacional. [Falta anexar a declaração da empresa.] O cálculo supõe que ela recolherá CBS e IBS pelo regime regular, por fora do DAS, nos termos do art. 41, § 3º, da LC nº 214/2025. `)
+   +conta+(i.trat==="esp"?", conforme [indicar o documento].":r.das&&!man?`, percentuais efetivos do DAS apurados pelo Anexo ${i.anexo} da LC nº 123/2006 e pela receita bruta de 12 meses de ${rs(i.rbt)}${r.das.loc==null?`, com ${L} fora do DAS na 6ª faixa`:""}.`:", percentuais efetivos do DAS conforme [indicar o extrato PGDAS-D ou outro documento].")+soma
+   +(x!=null?` O redutor governamental foi considerado porque a estimativa se destina a futura contratação pública e a empresa pesquisada é apenas a fonte do preço, critério validado por ${cfg.ato||"[indicar o ato de validação da Fazenda]"}.`:"")+FIM}
+ if(i.trat==="esp")return ori+`O item tem tributação especial, conforme [indicar a base legal e o documento]. `+conta+"."+soma;
+ if(i.regime==="ni")return ori+`Não foi possível identificar integralmente o regime ou a composição tributária do preço. Adotou-se a premissa referencial validada por ${cfg.ato||"[indicar o ato de validação da Fazenda]"}, conforme a lógica do item 6 e do Anexo I do Guia SEGES/MGI. `+conta+"."+soma+" Os parâmetros não representam a efetiva tributação da empresa pesquisada."+FIM;
+ return ori+`${emp} é tributada pelo ${i.regime==="lp"?"Lucro Presumido, no regime cumulativo":"Lucro Real, no regime não cumulativo"} de PIS e Cofins, conforme [indicar o documento]. `+conta+"."+soma+FIM}
+function pedido(i){if(cfg.periodo==="antes"||i.trat==="novo")return"";const L=i.tipo==="S"?"ISS":"ICMS",sn=`( ) CBS e IBS dentro do DAS\n( ) CBS e IBS pelo regime regular, por fora do DAS, com o comprovante da opção`;
+ return`À empresa ${i.emp||"[nome da empresa]"}${i.cnpj?", CNPJ "+i.cnpj:""}\n\nPara a pesquisa de preços${cfg.processo?" do processo "+cfg.processo:""}, solicitamos declaração assinada com as informações abaixo.\n\nItem: ${i.desc||"[descrição]"}\n\n1. ${ehSN(i)?`Como optante do Simples Nacional, a empresa recolherá, no período de execução (a partir de ${dt(cfg.virada)}):\n${sn}`:`Regime tributário da empresa:\n( ) Lucro Presumido\n( ) Lucro Real\n( ) Simples Nacional ou MEI. Neste caso, indicar:\n${sn}`}\n\n2. Se recolher por fora do DAS: anexo do Simples Nacional da atividade, receita bruta dos 12 meses anteriores ao preço e percentuais efetivos de PIS, Cofins e ${L}, com o extrato do PGDAS-D.\n\n${ehSN(i)?"":`3. Se for do Lucro Presumido ou Real: percentuais efetivos de PIS, Cofins e ${L} incluídos no preço.\n\n`}${ehSN(i)?3:4}. O preço unitário de ${i.preco>0?rs(i.preco,4):"[preço]"} já considera CBS e IBS? Se não, qual é o preço para execução a partir de ${dt(cfg.virada)}?`}
+function htmlTxt(i,r){const j=justificativa(i,r),p=pedido(i),b=(k,n,t)=>`<div class="txt"><label>${n}<textarea readonly rows="${Math.min(16,Math.ceil(t.length/125)+t.split("\n").length)}" data-t="${k}">${esc(t)}</textarea></label><button type="button" data-a="copia">Copiar texto</button></div>`;
+ return(j?b("j","Justificativa para o processo"+(j.includes("[")?" <small>Complete o que está entre colchetes.</small>":""),j):`<p class="small">Preencha o que falta no item para gerar a justificativa.</p>`)+(p?b("p","Pedido de informação à empresa",p):"")}
+function variacao(r,i){const v=(r.un/i.preco-1)*100;return(v>0?"+":"")+nf(v,2)+"%"}
+function tudo(){let a=0,b=0,p=0,pc_=0;
+ for(const i of itens){const e=$("#i"+i.id);if(!e)continue;const r=calc(i,cfg),o=k=>e.querySelector(`[data-o=${k}]`);
+  e.className="item "+r.st;if(r.st==="pend")p++;else{a+=r.orig;b+=r.tot}
+  o("emp").innerHTML=esc([i.emp,i.oc&&"CNPJ obtido no "+i.oc+" do PNCP",i.rf&&"Regime: "+i.rf,i.fonte].filter(Boolean).join(". "))+(linkDe(i)?" "+aLink(i,"Abrir a fonte")+esc(consTxt(i)):"");
+  o("res").innerHTML=`<div class="res">${r.st==="pend"?`<span class="novo" style="font-size:17px;color:var(--warn)">Falta informar: ${esc(r.falta.join(", "))}</span>`:`<span><small>${r.st==="mant"?"Preço mantido":"Preço atualizado"}</small><span class="novo">${rs(r.un,4)}</span></span><span><small>Variação</small>${variacao(r,i)}</span><span><small>Total original</small>${rs(r.orig)}</span><span><small>Total atualizado</small><b>${rs(r.tot)}</b></span>${r.motivo?`<span class="small">${r.motivo}</span>`:""}`}<span class="acts"><button type="button" class="link" data-a="cnpj">Consultar CNPJ</button><button type="button" class="link" data-a="dup">Duplicar</button><button type="button" class="link" data-a="del">Remover</button></span></div>`;
+  const fk=o("al").contains(document.activeElement)&&document.activeElement.dataset.k;o("al").innerHTML=htmlConf(i,r);if(fk)o("al").querySelector(`[data-k=${fk}]`)?.focus();if(conferencia(i,r).ab.length)pc_++;o("txt").innerHTML=htmlTxt(i,r);
+  const simples=cfg.periodo!=="antes"&&ehSN(i)&&i.trat!=="novo",fora=simples&&i.regime==="snr"&&i.trat==="conv",A=anexosDe(i.tipo),sa=e.querySelector("[data-f=anexo]"),op=(i.tipo||"")+(i.anexo||"");o("sn").hidden=!simples;e.querySelectorAll("[data-fora]").forEach(x=>x.hidden=!fora);
+  if(sa.dataset.op!==op){sa.dataset.op=op;sa.innerHTML=`<option value="">Escolha</option>`+A.map(k=>`<option value="${k}"${i.anexo===k?" selected":""}>${{I:"Anexo I, comércio",II:"Anexo II, indústria",III:"Anexo III, serviços em geral",IV:"Anexo IV, obras, limpeza e vigilância",V:"Anexo V, serviços técnicos"}[k]}</option>`).join("")}
+  if(fora){sa.classList.toggle("falta",r.st==="pend"&&!A.includes(i.anexo));e.querySelector("[data-f=rbt]").classList.toggle("falta",r.st==="pend"&&!(i.rbt>0&&i.rbt<=4800000))}
+  o("das").innerHTML=!fora?"":r.das?`Faixa ${r.das.faixa}, alíquota efetiva de ${pc(r.das.ef)}. Dentro dela: PIS ${pc(r.das.pis)}, Cofins ${pc(r.das.cofins)} e ${i.tipo==="S"?"ISS":"ICMS"} ${r.das.loc==null?"fora do DAS, pela alíquota geral":pc(r.das.loc)}.`:i.rbt>4800000?"A receita passa de R$ 4.800.000,00, o limite do Simples. Confira o valor.":"Peça à empresa o anexo e a receita bruta dos 12 meses anteriores ao preço. Se ela enviar os percentuais efetivos do extrato PGDAS-D, informe PIS, Cofins e "+(i.tipo==="S"?"ISS":"ICMS")+" em Ver cálculo e ajustar alíquotas.";
+  const c=r.mem&&i.trat==="conv"&&["ni","lr"].includes(i.regime)?cenarios(i,cfg):[];
+  o("mem").innerHTML=(r.mem?memoria(i,r):`<p class="small">${r.st==="mant"?(r.fx?`Preço corrigido pelo ${txFx(r.fx)}. `:"")+"Sem conversão de tributos: "+r.motivo+".":"Complete os dados para ver o cálculo."}</p>`)+(c.length?`<h3 style="margin-top:14px">Comparar hipóteses de PIS/Cofins</h3><table>${c.map(([n,v])=>`<tr><td>${n}</td><td class="n">${rs(v,cfg.casas)}</td></tr>`).join("")}</table>`:"");
+  const R=REG[i.regime],n=novasItem(i,cfg),esp=i.trat==="esp",loc=i.tipo==="S"?cfg.iss:cfg.icms,ph={pis:esp?null:r.das?r.das.pis:R.pis,cofins:esp?null:r.das?r.das.cofins:R.cofins,loc:fora?(r.das?r.das.loc??loc:null):loc,cbs:esp?null:n.cbs,ibs:esp?null:n.ibs};
+  for(const k in ph){const x=e.querySelector(`[data-f=${k}]`);x.placeholder=ph[k]==null?"Informe":nf(ph[k],0,4);x.classList.toggle("falta",r.st==="pend"&&i[k]==null&&ph[k]==null)}
+  e.querySelector("[data-qa]").hidden=cfg.periodo!=="ambos";e.querySelector("[data-qa]").firstChild.textContent="Qtd. até "+vespera().slice(0,5);
+  e.querySelector("[data-f=preco]").classList.toggle("falta",!(i.preco>0));e.querySelector("[data-f=qtd]").classList.toggle("falta",!(i.qtd>0));e.querySelector("[data-f=qa]").classList.toggle("falta",r.st==="pend"&&i.qa==null);
+  if(r.st==="pend"&&esp)e.querySelector("details:not([data-d])").open=true}
+ $("[data-cfg=icms]").classList.toggle("falta",cfg.icms==null&&cfg.periodo!=="antes"&&itens.some(i=>i.tipo==="M"&&i.loc==null&&i.regime!=="snr"));
+ $("[data-cfg=iss]").classList.toggle("falta",cfg.iss==null&&cfg.periodo!=="antes"&&itens.some(i=>i.tipo==="S"&&i.loc==null&&i.regime!=="snr"));
+ $("#t0").textContent=rs(a);$("#t1").textContent=rs(b);$("#t2").textContent=rs(b-a).replace("R$ -","− R$ ");
+ $("#tp").textContent=p?`${p} ${p===1?"item incompleto, fora do total":"itens incompletos, fora do total"}`:pc_?`${pc_} ${pc_===1?"item com pontos":"itens com pontos"} a conferir`:itens.length?"Conferência completa":"";
+ $("#cnpjs").hidden=!itens.some(i=>cnpjOk(i.cnpj));mapaTela();salvar()}
+const refsDe=M=>itens.filter(i=>i.map===M.id).map(i=>({i,r:calc(i,cfg.periodo==="ambos"?{...cfg,periodo:"depois"}:cfg)}));
+const pl=(n,a,b)=>n+" "+(n===1?a:b);
+// itens salvos antes deste campo: o endereço do PNCP sai do número de controle da fonte
+function linkDe(i){if(/^https?:\/\/\S+$/i.test(i.link||""))return i.link;if(i.link)return"";const m=(i.fonte||"").match(/([0-9A-Z]{12}\d{2})-1-(\d+)\/(\d{4})/);return m?`https://pncp.gov.br/app/editais/${m[1]}/${m[3]}/${+m[2]}`:""}
+const consTxt=i=>i.cons?", consultado em "+dt(i.cons):"",aLink=(i,t)=>{const l=linkDe(i);return l?`<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${t||esc(l)}</a>`:""};
+const relLink=i=>linkDe(i)?`<span class="url">${aLink(i)}${consTxt(i)}</span>`:`<span class="url">Sem link da fonte</span>`;
+const nomeRef=i=>i.fonte||i.emp||i.cnpj||i.desc||"Referência sem fonte";
+const sinal=v=>(v>0?"+":"")+nf(v,1)+"%";
+function avisosMapa(M,x,R){const a=[],us=new Set(R.map(y=>semAcento(y.i.un).trim())),cn=R.filter(y=>!y.i.exc&&y.i.cnpj).map(y=>limpaCnpj(y.i.cnpj)),pend=R.filter(y=>y.r.st==="pend").length,ab=R.filter(y=>!y.i.exc&&conferencia(y.i,y.r).ab.length).length;
+ if(pend)a.push(`${pl(pend,"preço incompleto ficou","preços incompletos ficaram")} fora do cálculo. Preencha o que falta na etapa 3.`);
+ if(x.n<3)a.push(`Há ${pl(x.n,"referência","referências")} no cálculo. O Decreto 6.871/2022 pede três ou mais. Com menos, é preciso justificativa e aprovação da autoridade competente (art. 6º, § 7º).`);
+ const sd=cfg.indice?R.filter(y=>!y.i.exc&&!y.i.data&&y.i.trat!=="novo").length:0;if(sd)a.push(`${pl(sd,"preço sem data não foi corrigido","preços sem data não foram corrigidos")} pelo ${cfg.indice}. Informe a data para comparar todos na mesma base.`);
+ if(us.size>1)a.push("As unidades são diferentes: "+[...new Set(R.map(y=>y.i.un||"sem unidade"))].join(", ")+". Compare só preços da mesma unidade.");
+ if(new Set(R.map(y=>y.i.tipo)).size>1)a.push("Há material e serviço misturados neste item.");
+ if(new Set(cn).size<cn.length)a.push("Há mais de um preço da mesma empresa. Veja se são referências independentes.");
+ const f=R.filter(y=>x.fora.includes(y.i.id)&&!y.i.exc);if(f.length)a.push(`${pl(f.length,"preço está","preços estão")} a mais de ${nf(cfg.lim,0,2)}% da mediana. Veja se há valor excessivo ou inexequível e, se for o caso, desmarque e escreva o motivo, que é obrigatório (art. 6º, § 3º).`);
+ if(R.some(y=>y.i.exc&&!y.i.mot.trim()))a.push("Escreva o motivo de cada preço desconsiderado. O decreto exige fundamentação (art. 6º, § 3º).");
+ if(cfg.periodo==="ambos"&&M.qtd>0&&!(M.qa!=null&&M.qa<=M.qtd))a.push("Informe a quantidade até "+vespera()+", igual ou menor que a total.");
+ if(!M.crit)a.push("Escolha o valor estimado: média, mediana ou menor preço."+(x.n>2?` Pela variação dos preços, o decreto aponta para a ${CRIT[x.sug][0]} (art. 6º, §§ 1º e 2º).`:""));
+ if(M.crit==="media"&&x.sug==="mediana")a.push(`Os preços variam ${nf(x.cv,1)}%, acima de ${nf(cfg.cv,0,2)}%. O decreto reserva a média para preços homogêneos (art. 6º, § 1º). Use a mediana ou justifique.`);
+ if(M.crit==="mediana"&&x.sug==="media"&&x.n>2)a.push(`Os preços variam ${nf(x.cv,1)}%, dentro de ${nf(cfg.cv,0,2)}%. O decreto prevê a mediana para preços heterogêneos (art. 6º, § 2º). Use a média ou justifique.`);
+ if(cfg.indice==="INPC")a.push(AV_INPC);
+ if(ab)a.push(`${pl(ab,"preço deste item ainda tem","preços deste item ainda têm")} pontos a conferir na etapa 3.`);
+ return a}
+const motivoAuto=(M,x)=>x.n>2&&M.crit===x.sug?(M.crit==="media"?"porque os preços estão dispostos de forma homogênea, conforme o art. 6º, § 1º, do Decreto Municipal nº 6.871/2022":"porque os preços estão dispostos de forma heterogênea, conforme o art. 6º, § 2º, do Decreto Municipal nº 6.871/2022"):"porque [justificar a escolha conforme o art. 6º do Decreto Municipal nº 6.871/2022]";
+function textoMapa(M,x,R){if(!x.n)return"";const ex=R.filter(y=>y.i.exc),fx=R.filter(y=>y.r.fx&&!y.i.exc),V=v=>rs(v,cfg.casas);
+ return`Para o item ${M.nome||"[nome do item]"}, ${R.length===1?"foi reunida 1 referência":`foram reunidas ${R.length} referências`} de preço, e ${x.n===1?"1 foi considerada":x.n+" foram consideradas"} no cálculo. ${fx.length?`${fx.length===x.n?"Os preços foram corrigidos":(fx.length===1?"1 preço foi corrigido":fx.length+" preços foram corrigidos")} pelo ${cfg.indice}, pro rata die, da data de cada referência até ${dt(fx[0].r.fx.d1)}${cfg.indice==="IPCA"?", conforme o art. 5º, § 1º, do Decreto Municipal nº 6.871/2022":", [justificar o uso do INPC, já que o art. 5º, § 1º, do Decreto Municipal nº 6.871/2022 prevê o IPCA]"}. `:""}Os preços foram comparados depois do tratamento tributário de cada referência, demonstrado na memória de cálculo.${ex.length?` Nos termos do art. 6º, § 3º, do decreto, foram desconsiderados: ${ex.map(y=>`${nomeRef(y.i)}${y.r.un!=null?", "+V(y.r.un):""}, por ${y.i.mot.trim()||"[indicar o motivo]"}`).join("; ")}.`:""} A média é de ${V(x.media)}, a mediana é de ${V(x.mediana)} e o menor preço é de ${V(x.menor)}${x.cv==null?"":`, com coeficiente de variação de ${nf(x.cv,1)}%`}. ${x.val!=null?`Adotou-se ${M.crit==="menor"?"o menor preço":"a "+CRIT[M.crit][0]}, de ${V(x.val)}, como valor unitário estimado${cfg.periodo==="ambos"&&x.ant!=null?` a partir de ${dt(cfg.virada)}, e de ${V(x.ant)} até ${vespera()}`:""}, ${M.just?.trim()?"porque "+M.just.trim().replace(/\.$/,""):motivoAuto(M,x)}.${x.n<3?" Foram usados menos de três preços, por exceção, conforme o art. 6º, § 7º. [Justificar e anexar a aprovação da autoridade competente.]":""}`:"[Escolher o valor estimado e justificar.]"}`}
+let assin="";
+function mapaTela(){mapas=mapas.filter(M=>itens.some(i=>i.map===M.id));const so=itens.filter(i=>!i.map),h=$("#smapa"),foco=document.activeElement;h.hidden=!itens.length;if(!itens.length){assin="";$("#mapas").innerHTML=$("#solt").innerHTML="";return}
+ const a=JSON.stringify([mapas.map(M=>M.id),cfg.periodo,vespera()]);
+ if(a!==assin){assin=a;$("#mapas").innerHTML=mapas.map(M=>`<div class="mapa" data-m="${M.id}"><div class="mg"><label>Item da planilha<input data-g="nome" value="${esc(M.nome)}"></label><label>Quantidade<input data-g="qtd" inputmode="decimal" value="${nf(M.qtd,0,4)}" placeholder="Informe"></label>${cfg.periodo==="ambos"?`<label>Qtd. até ${vespera().slice(0,5)}<input data-g="qa" inputmode="decimal" value="${nf(M.qa,0,4)}"></label>`:""}<label>Unidade<input data-g="un" value="${esc(M.un)}"></label><label>Valor estimado<select data-g="crit"><option value="">Escolha</option>${Object.entries(CRIT).map(([k,c])=>`<option value="${k}"${M.crit===k?" selected":""}>${c[0][0].toUpperCase()+c[0].slice(1)}</option>`).join("")}</select></label></div><div class="scroll" data-q="tab"></div><div data-q="res"></div><label style="margin-top:10px">Por que escolher este valor?<input data-g="just" value="${esc(M.just||"")}" placeholder="Em branco, o texto usa a regra do decreto, quando ela couber"></label><details><summary>Texto do mapa de preços para o processo</summary><div data-q="txt"></div></details></div>`).join("")}
+ for(const M of mapas){const e=$(`[data-m="${M.id}"]`),q=k=>e.querySelector(`[data-q=${k}]`),R=refsDe(M),x=mapaCalc(M,R,cfg),V=v=>v==null?"–":rs(v,cfg.casas),T=q("tab");
+  if(!(T.contains(foco)&&foco.type==="text")){const fk=T.contains(foco)&&foco.dataset.u;T.innerHTML=`<table><thead><tr><th>Usar</th><th>Referência</th><th>Data</th><th class="n">Preço original</th><th class="n">Preço atualizado</th><th class="n">Diferença da mediana</th><th></th></tr></thead><tbody>${R.map(({i,r})=>`<tr class="${i.exc?"x":x.fora.includes(i.id)?"f":""}"><td><input type="checkbox" data-u="${i.id}" aria-label="Usar este preço no cálculo"${i.exc?"":" checked"}></td><td>${esc(nomeRef(i))}${linkDe(i)?" "+aLink(i,"Abrir"):""}${i.emp&&i.fonte?`<br><span class="small">${esc(i.emp)}</span>`:""}${i.est?`<br><span class="small">Preço estimado</span>`:""}${i.exc?`<input type="text" data-w="${i.id}" value="${esc(i.mot)}" placeholder="Motivo para não usar" aria-label="Motivo para não usar">`:""}</td><td>${dt(i.data)||"Sem data"}</td><td class="n">${rs(i.preco,4)}/${esc(i.un||"un")}</td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}</td><td class="n d">${r.st==="pend"||!x.n?"–":sinal((r.un/x.base-1)*100)}</td><td><button type="button" class="link" data-s="${i.id}">Retirar</button></td></tr>`).join("")}</tbody></table>`;if(fk)T.querySelector(`[data-u="${fk}"]`)?.focus()}
+  q("res").innerHTML=`<div class="res">${Object.entries(CRIT).map(([k,c])=>`<span${M.crit===k?' class="sel"':""}><small>${c[0][0].toUpperCase()+c[0].slice(1)}</small><b>${V(x[k])}</b></span>`).join("")}<span><small>Variação dos preços</small><b>${x.cv==null?"–":nf(x.cv,1)+"%"}</b></span><span><small>Valor unitário estimado</small><span class="novo">${V(x.val)}</span></span><span><small>Total estimado</small><b>${x.tot==null?"–":rs(x.tot)}</b></span></div><div class="conf"><ul>${avisosMapa(M,x,R).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  const t=textoMapa(M,x,R);q("txt").innerHTML=t?`<div class="txt"><textarea readonly aria-label="Texto do mapa de preços" rows="${Math.min(16,Math.ceil(t.length/125)+1)}">${esc(t)}</textarea><button type="button" data-a="copia">Copiar texto</button></div>`:""}
+ const S=$("#solt");if(S.contains(foco)&&foco.id==="mnome")return;const mk=new Set($$("[data-l]:checked",S).map(c=>+c.dataset.l)),nm=$("#mnome")?.value||"",pa=$("#mpara")?.value||"";
+ S.innerHTML=so.length?`<h3 style="margin-top:18px">${mapas.length?"Preços ainda fora do mapa":"Escolha os preços do mesmo item"}</h3><div class="scroll"><table><tbody>${so.map(i=>{const r=calc(i,cfg);return`<tr><td style="width:40px"><input type="checkbox" data-l="${i.id}" aria-label="Escolher ${esc(i.desc)}"${mk.has(i.id)?" checked":""}></td><td>${esc(i.desc)||"Sem descrição"}<br><span class="small">${esc([i.fonte,i.emp].filter(Boolean).join(". "))}</span></td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}${i.un?"/"+esc(i.un):""}</td></tr>`}).join("")}</tbody></table></div><div class="line" style="margin-top:10px">${mapas.length?`<label style="flex:0 1 280px">Juntar em<select id="mpara"><option value="">Um novo item da planilha</option>${mapas.map(M=>`<option value="${M.id}"${pa===String(M.id)?" selected":""}>${esc(M.nome)}</option>`).join("")}</select></label>`:""}<label>Nome do item na sua planilha<input id="mnome" value="${esc(nm)}" placeholder="Se deixar em branco, uso a descrição do primeiro preço"></label><button type="button" class="main" id="juntar">Juntar no mapa</button></div><div id="mmsg" aria-live="polite"></div>`:""}
+$("#smapa").addEventListener("input",e=>{const d=e.target.dataset,M=mapas.find(m=>m.id==e.target.closest(".mapa")?.dataset.m);
+ if(d.g&&M){M[d.g]=["qtd","qa"].includes(d.g)?num(e.target.value):e.target.value;tudo()}
+ if(d.w){itens.find(i=>i.id==d.w).mot=e.target.value;tudo()}});
+$("#smapa").addEventListener("change",e=>{const u=e.target.dataset.u;if(!u)return;itens.find(i=>i.id==u).exc=!e.target.checked;tudo()});
+$("#smapa").addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.a==="copia"){copiar(t);return}
+ if(t.dataset.s){const i=itens.find(x=>x.id==t.dataset.s);i.map=null;i.exc=false;i.mot="";tudo()}
+ if(t.id==="juntar"){const l=$$("[data-l]:checked").map(c=>itens.find(i=>i.id==c.dataset.l));if(!l.length){msg("#mmsg","Marque ao menos um preço.","w");return}
+  let id=+$("#mpara")?.value||0;if(!id){id=Math.max(0,...mapas.map(M=>M.id))+1;mapas.push({id,nome:$("#mnome").value.trim()||l[0].desc.trim().slice(0,120),qtd:null,qa:null,un:l[0].un,crit:"",just:""})}
+  l.forEach(i=>i.map=id);$("#mnome").value="";tudo()}});
+async function copiar(b){const t=b.parentElement.querySelector("textarea");let ok=true;try{await navigator.clipboard.writeText(t.value)}catch(x){t.select();ok=document.execCommand("copy")}b.textContent=ok?"Copiado":"Selecione e use Ctrl+C";setTimeout(()=>b.textContent="Copiar texto",2500)}
+const doItem=e=>itens.find(i=>i.id==e.closest(".item")?.dataset.id);
+function porRegime(cnpj,regime,extra){itens.forEach(x=>{if(cnpjOk(cnpj)&&limpaCnpj(x.cnpj)===limpaCnpj(cnpj)){x.regime=regime==="sn"&&x.decl==="fora"&&!("decl" in extra)?"snr":regime;if(!["sn","snr"].includes(x.regime))x.decl="";Object.assign(x,extra);campo(x,"regime",x.regime);campo(x,"decl",x.decl||"")}})}
+function campo(i,k,v){const e=$(`#i${i.id} [data-f=${k}]`);if(e)e.value=v}
+const mesmos=i=>itens.filter(x=>x===i||cnpjOk(i.cnpj)&&limpaCnpj(x.cnpj)===limpaCnpj(i.cnpj));
+$("#lista").addEventListener("input",e=>{const k=e.target.dataset.f,i=k&&doItem(e.target);if(!i)return;
+ if(["desc","un","cnpj","fonte","link","cons","data","tipo","regime","trat","decl","anexo","semcorr"].includes(k))i[k]=e.target.value;else if(k==="red")i.red=+e.target.value;else i[k]=num(e.target.value);
+ if(k==="preco")i.est=false;if(k==="tipo")i.obj="";
+ if(k==="regime"){i.rf="";i.decl="";campo(i,"decl","");porRegime(i.cnpj,i.regime,{rf:"",decl:""})}
+ if(k==="decl")mesmos(i).forEach(x=>{x.decl=i.decl;x.regime=i.decl==="fora"?"snr":"sn";campo(x,"decl",x.decl);campo(x,"regime",x.regime)});
+ if(k==="anexo")mesmos(i).forEach(x=>{if(x.tipo===i.tipo)x.anexo=i.anexo});
+ if(k==="rbt")mesmos(i).forEach(x=>{if(x!==i){x.rbt=i.rbt;campo(x,"rbt",nf(x.rbt,2))}});
+ if(k==="cnpj"){i.oc="";i.emp="";i.rf="";if(i.decl){i.decl="";campo(i,"decl","")}if(cnpjOk(i.cnpj)){const o=itens.find(x=>x!==i&&limpaCnpj(x.cnpj)===limpaCnpj(i.cnpj));if(o){for(const k of["regime","emp","rf","decl","rbt"])i[k]=o[k];if(o.tipo===i.tipo)i.anexo=o.anexo;campo(i,"regime",i.regime);campo(i,"decl",i.decl||"");campo(i,"rbt",nf(i.rbt,2))}}}
+ tudo()});
+$("#lista").addEventListener("change",e=>{if(e.target.dataset.f==="cnpj"){const i=doItem(e.target);if(cnpjOk(i.cnpj)){i.cnpj=e.target.value=fmtCnpj(i.cnpj);salvar()}}});
+$("#lista").addEventListener("change",e=>{const k=e.target.dataset.k,i=k&&doItem(e.target);if(!i)return;const p=conferencia(i,calc(i,cfg)).P.find(x=>x.k===k);i.conf={...i.conf};if(e.target.checked&&p)i.conf[k]=p.t;else delete i.conf[k];tudo()});
+$("#lista").addEventListener("click",async e=>{const a=e.target.dataset.a;if(!a)return;const i=doItem(e.target);
+ if(a==="copia"){copiar(e.target);return}
+ if(a==="del"){itens=itens.filter(x=>x!==i);desenha();tudo()}
+ if(a==="dup"){const c={...i};delete c.id;c.map=null;c.exc=false;adicionar([c])}
+ if(a==="cnpj"){if(!cnpjOk(i.cnpj)){msg("#lmsg","Informe um CNPJ válido no item antes de consultar.","w");return}await consultar([i.cnpj])}});
+async function pega(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{signal:c.signal,headers:{Accept:"application/json"}});if(r.status===204)return[];if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}}
+async function consultar(l){l=[...new Set(l.map(limpaCnpj))];let ok=0;const ruim=[];msg("#lmsg",`Consultando ${l.length} CNPJ${l.length>1?"s":""}…`);
+ for(const c of l){try{const d=await pega("https://brasilapi.com.br/api/cnpj/v1/"+c),g=regimeReceita(d);porRegime(c,g.r,{emp:d.razao_social||"",rf:g.f});ok++}catch(e){ruim.push(fmtCnpj(c)+(e.status===404?" (não encontrado)":""))}}
+ tudo();msg("#lmsg",(ok?`${ok} CNPJ${ok>1?"s consultados":" consultado"}. Confira o regime sugerido. `:"")+(ruim.length?`Sem resposta para ${ruim.join(", ")}. Escolha o regime na lista ou tente de novo.`:""),ruim.length?"w":"")}
+$("#cnpjs").onclick=()=>consultar(itens.filter(i=>cnpjOk(i.cnpj)).map(i=>i.cnpj));
+$("#limpar").onclick=e=>{const b=e.target;if(b.dataset.c){itens=[];mapas=[];desenha();tudo();delete b.dataset.c;b.textContent="Apagar todos os itens"}else{b.dataset.c=1;b.textContent="Clique de novo para apagar";setTimeout(()=>{delete b.dataset.c;b.textContent="Apagar todos os itens"},4000)}};
+
+$$("[data-tab]").forEach(b=>b.onclick=()=>{$$("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
+$("#novo").onclick=()=>{adicionar([{}]);$(`#i${seqId-1} [data-f=desc]`).focus()};
+$("#lercola").onclick=()=>{const r=lerCola($("#cola").value);if(r.ok.length){adicionar(r.ok);$("#cola").value=""}
+ msg("#cmsg",(r.ok.length?`${r.ok.length} ${r.ok.length>1?"itens adicionados":"item adicionado"}. `:"")+(r.ruim.length?`Linhas sem descrição, quantidade ou preço válidos: ${r.ruim.join(", ")}.`:r.ok.length?"":"Cole ao menos uma linha da planilha."),r.ruim.length||!r.ok.length?"w":"")};
+
+const API="https://pncp.gov.br/api/pncp/v1/orgaos/",base=()=>`${API}${alvo.cnpj}/compras/${alvo.ano}/${alvo.seq}`;
+const linkPncp=()=>`https://pncp.gov.br/app/editais/${alvo.cnpj}/${alvo.ano}/${alvo.seq}`;
+const fonteTxt=()=>`PNCP ${alvo.cnpj}-1-${String(alvo.seq).padStart(6,"0")}/${alvo.ano}`;
+let forn=[];
+async function contratosDaCompra(){const l=[];for(let p=1;p<=10;p++){const d=await pega(`${API}${alvo.cnpj}/contratos/contratacao/${alvo.ano}/${alvo.seq}?pagina=${p}&tamanhoPagina=50`).catch(x=>{if(x.status===404)return[];throw x});l.push(...(d.data||[]));if(!d.paginasRestantes)break}return l}
+$("#fb").onsubmit=async e=>{e.preventDefault();forn=[];let id=lerId($("#url").value);cand=[];$("#cand").innerHTML="";$("#manual").hidden=true;
+ if(/tce\.rs\.gov\.br/i.test($("#url").value)){msg("#bmsg","Este link é do Licitacon. Use a aba Buscar no Licitacon (TCE-RS).","w");return}
+ if(!id){msg("#bmsg","Não reconheci a contratação. Copie o link da página do edital no PNCP, ou o número de controle, como 00000000000191-1-000123/2026.","w");return}
+ if(id.contrato){msg("#bmsg","Procurando a contratação deste contrato…");try{const c=await pega(`${API}${id.cnpj}/contratos/${id.ano}/${id.seq}`);id=lerId(c.numeroControlePncpCompra||c.numeroControlePNCPCompra||"")}catch(x){id=null}
+  if(!id||id.contrato){msg("#bmsg","Não foi possível achar a contratação deste contrato no PNCP. Abra o contrato, clique no Id contratação PNCP e copie aquele link.","w");return}}
+ alvo=id;brutos={i:[],r:{}};const b=$("#buscar");b.disabled=true;msg("#bmsg","Buscando os itens no PNCP…");
+ try{const vistos=new Set();for(let p=1;p<=60;p++){let l;try{l=await pega(`${base()}/itens?pagina=${p}&tamanhoPagina=100`)}catch(x){if(p>1&&x.status===404)break;throw x}
+   const n=(Array.isArray(l)?l:[]).filter(i=>!vistos.has(i.numeroItem));if(!n.length)break;n.forEach(i=>{vistos.add(i.numeroItem);brutos.i.push(i)})}
+  if(!brutos.i.length){msg("#bmsg","Esta contratação não tem itens publicados no PNCP.","w");return}
+  const fila=brutos.i.filter(i=>i.temResultado);let f=0,falhas=0;const total=fila.length;
+  await Promise.all(Array.from({length:5},async()=>{for(let i;i=fila.shift();){try{const r=await pega(`${base()}/itens/${i.numeroItem}/resultados`);brutos.r[i.numeroItem]=Array.isArray(r)?r:[]}catch(x){falhas++}msg("#bmsg",`Buscando preços homologados: ${++f} de ${total}…`)}}));
+  cand=candidatos(brutos.i,brutos.r);let av=falhas?`O PNCP não respondeu o resultado de ${falhas} item(ns). Eles aparecem com o preço estimado. `:"",ruim=falhas;
+  if(cand.some(c=>c.est&&!c.temRes&&c.ativo)){msg("#bmsg","Procurando a empresa nos contratos…");try{forn=fornecedoresDe(await contratosDaCompra());const u=empresaUnica(brutos.i,forn);
+    if(u){const tot=cand.reduce((a,c)=>a+arred((c.preco||0)*(c.qtd||0),2),0),igual=Math.abs(tot-u.valor)<.01;cand=cand.map(c=>c.ativo?{...porContrato(c,u),igual}:c);forn=[];av+=`O PNCP não tem o resultado destes itens. A empresa veio do contrato vinculado, e o preço é o estimado do edital${igual?", com total igual ao valor contratado":""}.`}
+    else if(forn.length)av+="Há itens sem resultado no PNCP. O contrato não diz qual item é de cada empresa: escolha a empresa antes de adicionar esses itens.";
+    else av+="Há itens sem resultado e sem contrato publicado no PNCP. Informe o CNPJ depois de adicionar."}catch(x){ruim=1;av+="Não foi possível consultar os contratos. Informe o CNPJ depois de adicionar os itens."}}
+  msg("#bmsg",av,ruim?"w":"");mostraCand()
+ }catch(x){if(x.status===404)msg("#bmsg","O PNCP não encontrou esta contratação. Confira o CNPJ do órgão, o ano e o número.","w");else{msg("#bmsg","Não foi possível buscar direto no PNCP. Tente de novo ou traga os itens pelos passos abaixo.","w");$("#lk1").href=`${base()}/itens?pagina=1&tamanhoPagina=100`;$("#manual").hidden=false}}
+ finally{b.disabled=false}};
+$("#lerjson").onclick=()=>{let d;try{const t=$("#json").value;d=JSON.parse(t.slice(t.search(/[\[{]/),Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"))+1));if(!Array.isArray(d))d=d.data||[d]}catch(e){msg("#bmsg","O texto colado não está completo. Copie a página inteira com Ctrl+A e Ctrl+C.","w");return}
+ let n=0;d.forEach(x=>{if(!x||x.numeroItem==null)return;n++;if("valorUnitarioHomologado"in x){const l=brutos.r[x.numeroItem]??=[];if(!l.some(y=>y.sequencialResultado===x.sequencialResultado))l.push(x)}else if(!brutos.i.some(y=>y.numeroItem===x.numeroItem))brutos.i.push(x)});
+ $("#json").value="";if(!n){msg("#bmsg","Não encontrei itens no texto colado. Abra o link do passo 1 e copie a página inteira.","w");return}cand=candidatos(brutos.i,brutos.r);msg("#bmsg","Itens lidos. Para usar o preço homologado, abra o link do item, copie a página e cole no mesmo campo.");mostraCand()};
+function mostraCand(el="#cand",ms="#bmsg"){$("#cand").innerHTML=$("#tcand").innerHTML="";if(!cand.length)return;const T=el==="#tcand";
+ $(el).innerHTML=`<div class="line" style="justify-content:space-between;margin-top:14px"><h3 style="margin:0">Escolha os itens</h3><label style="flex:0 1 300px">Filtrar<input id="fil" placeholder="Parte da descrição"></label></div><div class="scroll"><table><thead><tr><th><input type="checkbox" id="ct" aria-label="Marcar todos os visíveis"></th><th>${T?"Órgão e data":"Item"}</th><th>Descrição</th><th>Empresa</th><th class="n">Quantidade</th><th class="n">Preço unitário</th></tr></thead><tbody>${cand.map((c,k)=>`<tr><td><input type="checkbox" data-c="${k}" aria-label="Item ${esc(c.num)}"></td><td>${T?`${esc(c.orgao)}<br><span class=small>${esc(c.ref)}, ${dt(c.data)}</span>`:esc(c.num)}</td><td>${esc(c.desc)}</td><td>${T?esc(c.cnpj)||"Não informada":c.emp?esc(c.emp)+"<br><span class=small>"+esc(c.cnpj)+(c.oc?", do "+esc(c.oc):"")+"</span>":c.temRes&&alvo?`<a target="_blank" rel="noopener noreferrer" href="${esc(base())}/itens/${esc(c.num)}/resultados">Abrir resultado</a>`:"Sem resultado"}</td><td class="n">${nf(num(c.qtd),0,4)} ${esc(c.un)}</td><td class="n">${rs(num(c.preco),4)}${c.est?"<br><span class=small>estimado</span>":""}</td></tr>`).join("")}</tbody></table></div>${!T&&forn.length?`<label style="margin-top:12px;max-width:620px">Empresa dos itens marcados que estão sem resultado<select id="ef"><option value="">Não informar agora</option>${forn.map((f,k)=>`<option value="${k}">${esc(f.emp)}, ${esc(f.cnpj)}, ${esc(f.ns.slice(0,3).join(", "))}</option>`).join("")}</select></label>`:""}<p style="margin:12px 0 0"><button type="button" class="main" id="addc">Adicionar itens marcados</button></p>`;
+ const cs=$$("[data-c]");if(cand.length===1)cs[0].checked=true;
+ $("#ct").onchange=e=>cs.forEach(c=>{if(!c.closest("tr").hidden)c.checked=e.target.checked});
+ $("#fil").oninput=e=>{const t=e.target.value.toLowerCase();cs.forEach(c=>c.closest("tr").hidden=!cand[c.dataset.c].desc.toLowerCase().includes(t))};
+ $("#addc").onclick=()=>{const ef=$("#ef")?.value,l=cs.filter(c=>c.checked).map(c=>cand[c.dataset.c]).map(c=>ef&&c.est&&!c.cnpj&&!c.temRes&&c.ativo?porContrato(c,forn[ef]):c);if(!l.length){msg(ms,"Marque ao menos um item.","w");return}
+  adicionar(l.map(({num:n,temRes,ativo,lote,orgao,ref,rel,...c})=>({...c,fonte:c.fonte||fonteTxt()+", item "+n,link:c.link||(c.fonte?"":linkPncp()),cons:hojeISO()})));msg(ms,`${l.length} ${l.length>1?"itens adicionados":"item adicionado"} à lista abaixo.`);cs.forEach(c=>c.checked=false);$("#ct").checked=false;$("#lista").scrollIntoView({block:"start"});
+  const novos=l.filter(c=>cnpjOk(c.cnpj)).map(c=>c.cnpj);if(novos.length)consultar(novos)}}
+
+let arqs=[];const DA="https://dados.tce.rs.gov.br/",ANO=new Date().getFullYear();
+$("#anos").innerHTML=[ANO,ANO-1].map(a=>`<a href="${DA}dados/licitacon/licitacao/ano/${a}.csv.zip" rel="noopener noreferrer">${a}</a>`).join(" e ");
+$("#fmun").onsubmit=e=>{e.preventDefault();const m=semAcento($("#mun").value).replace(/[^a-z0-9]+/g," ").trim();if(!m){msg("#tmsg","Escreva o nome do município.","w");return}window.open(DA+"dataset?q="+encodeURIComponent("licitacoes pm "+m).replace(/%20/g,"+"),"_blank","noopener")};
+$("#zip").onchange=async e=>{arqs=[];const ruim=[],csv={};for(const f of e.target.files){if(/\.csv$/i.test(f.name)){const n=/licitacao/i.test(f.name)?"licitacao.csv":/item(?!.?prop)/i.test(f.name)?"item.csv":"";if(n)csv[n]={f,t:f.size};else ruim.push(f.name);continue}try{const z=await lerZip(f);if(!z["item.csv"]||!z["licitacao.csv"])throw 0;arqs.push({f,z})}catch(x){ruim.push(f.name)}}
+ const nc=Object.keys(csv).length;if(nc===2)arqs.push({f:null,z:csv});else if(nc===1&&!ruim.length){msg("#tmsg","Se o arquivo foi descompactado, escolha juntos item.csv e licitacao.csv. O mais simples é escolher o ZIP, sem descompactar.","w");return}
+ msg("#tmsg",ruim.length?`Não achei licitações em ${ruim.join(", ")}. Use o ZIP de Licitações, não o de Contratos, sem descompactar.`:arqs.length?"Arquivo pronto. Agora pesquise o item. Ele é lido só neste computador.":"",ruim.length?"w":"")};
+$("#ft").onsubmit=async e=>{e.preventDefault();if(!arqs.length){msg("#tmsg","Escolha primeiro o arquivo baixado do TCE-RS.","w");return}
+ if(semAcento($("#tq").value).replace(/[^a-z0-9]/g,"").length<3){msg("#tmsg","Escreva ao menos uma palavra da descrição.","w");return}
+ const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-+$("#tm").value);const hoje=new Date().getDate(),ult=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hoje,ult));const desde=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ cand=[];mostraCand();$("#tb").disabled=true;msg("#tmsg","Pesquisando…");
+ try{const r=await buscaTce(arqs,$("#tq").value,desde,p=>msg("#tmsg",`Pesquisando… ${Math.round(p*100)}%`)),n=r.l.length;cand=r.l.slice(0,300);
+  msg("#tmsg",(n?`${nf(n,0)} ${n>1?"preços homologados encontrados":"preço homologado encontrado"} desde ${dt(desde)}.${n>300?" A lista mostra os 300 primeiros. Use mais palavras para refinar.":""}${n>1?" Primeiro vêm os itens com as palavras no início da descrição, dos mais recentes aos mais antigos.":""}`:`Nenhum preço homologado desde ${dt(desde)}. Tente menos palavras ou um período maior.`)+(r.cheio?" A pesquisa ficou ampla demais e parte dos itens não foi lida. Use mais palavras.":""),n&&!r.cheio?"":"w");mostraCand("#tcand","#tmsg")
+ }catch(x){msg("#tmsg","Não foi possível ler o arquivo. Baixe de novo, escolha o arquivo e repita a busca.","e")}finally{$("#tb").disabled=false}};
+
+function tratamento(i,r){return r.st==="pend"?"Incompleto: falta "+r.falta.join(", "):r.st==="mant"?"Mantido. "+r.motivo:"Convertido, sem créditos"+(i.red&&i.trat==="conv"?`, com redução legal de ${i.red}% na CBS e no IBS`:"")+(i.regime==="ni"&&i.trat==="conv"?" (hipótese a validar)":"")}
+const periodoTxt=()=>cfg.periodo==="depois"?"a partir de "+dt(cfg.virada):cfg.periodo==="antes"?"até "+vespera():"antes e depois de "+dt(cfg.virada);
+const corrTxt=()=>{if(!cfg.indice)return"Sem correção pela inflação";const f=fimMes(ultimo(cfg.indice)),q=pesqDe(cfg);return`${cfg.indice} (IBGE, número-índice), pro rata die, da data do preço até ${dt(q<f?q:f)}${q>f?", fim do último mês publicado":""}, aplicado antes da conversão dos tributos, ${cfg.corr==="12"?"só nos preços de mais de 1 ano":"nos preços com data"}${cfg.indice==="INPC"?". "+AV_INPC.replace(/\.$/,""):""}`};
+function planilha(){const n=novas(cfg),S=(v,s)=>({v,s}),D=v=>S(v,"rs"),obj=$("#objetivo span").textContent,cab=l=>l.map(v=>S(v,"cab")),
+  MM=mapas.map(M=>{const R=refsDe(M);return{M,R,x:mapaCalc(M,R,cfg)}});
+ const A=[[S("SAPRE-SLG: Sistema de Atualização de Preços Referenciais","tit")],[S("Objetivo","neg"),obj],[S("Processo","neg"),cfg.processo||"Não informado"],[S("Período de execução e pagamento","neg"),periodoTxt()],[S("Correção pela inflação","neg"),corrTxt()],[S("Tributos novos","neg"),cfg.periodo==="antes"?"Não aplicados: execução no regime anterior":`CBS ${pc(n.cbs)} e IBS ${pc(n.ibs)}${cfg.governo?`, com redutor governamental de ${pc(cfg.redutor)}`:", sem redutor governamental"}, sem apropriação de créditos`],[S("Validação da Fazenda","neg"),cfg.ato||"A indicar"],[S("Data da pesquisa","neg"),dt(pesqDe(cfg))],[S("Responsável pela pesquisa","neg"),cfg.resp||"A indicar"],[S("Emitida em","neg"),new Date().toLocaleDateString("pt-BR")],[],
+  cab(["Item da planilha","Critério e justificativa","Referências usadas","Quantidade","Unidade","Valor unitário estimado","Total estimado"])],j=[];
+ for(let k=2;k<=10;k++)j.push(`B${k}:G${k}`);A[1].alt=64;A[4].alt=32;A[5].alt=32;
+ const ini=A.length+1;MM.forEach(({M,x})=>A.push([M.nome,x.val!=null?CRIT[M.crit][0][0].toUpperCase()+CRIT[M.crit][0].slice(1)+(M.just?": "+M.just:motivoAuto(M,x).includes("[")?", falta justificar":", "+motivoAuto(M,x)):"Falta escolher o critério",S(x.n,"n"),S(M.qtd,"num"),M.un,S(x.val,"rs4"),x.tot==null?S("","rs"):cfg.periodo==="ambos"?D(x.tot):{v:x.tot,s:"rs",f:`ROUND(D${A.length+1}*F${A.length+1},2)`}]));
+ if(!MM.length)A.push(["Nenhum item no mapa de preços. Junte as referências na etapa 4 do aplicativo."]);
+ else A.push([S("Total estimado","neg"),"","","","","",{v:arred(MM.reduce((a,y)=>a+(y.x.tot||0),0),2),s:"rsn",f:`SUM(G${ini}:G${A.length})`}]);
+ A.push([],["SAPRE-SLG, versão 1.0.0. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino"]);
+ const B=[[S("Mapa de preços","tit")]],jb=[],m=k=>coluna(k);
+ MM.forEach(({M,R,x})=>{B.push([],[S(`${M.nome}${M.qtd?`, ${nf(M.qtd,0,4)} ${M.un}`:""}`,"sub")]);jb.push(`A${B.length}:M${B.length}`);
+  B.push(cab(["Referência","Empresa","CNPJ","Regime","Data do preço","Unidade","Preço original","Fator de correção","Preço corrigido","Preço atualizado","Diferença da mediana","Preço considerado","Situação","Link da fonte","Data da consulta"]));const a=B.length+1;
+  R.forEach(({i,r})=>{const p=r.st==="pend";B.push([nomeRef(i)+(i.est?" (preço estimado)":""),i.emp,i.cnpj,REG[i.regime].n,dt(i.data),i.un,S(i.preco,"rs4"),S(r.fx?arred(r.fx.f,6):1,"num"),S(p?null:arred(r.pc,4),"rs4"),S(p?null:r.un,"rs4"),S(p||!x.n?null:arred(r.un/x.base-1,4),"pct"),S(p||i.exc?null:r.un,"rs4"),p?"Incompleto, fora do cálculo":i.exc?"Desconsiderado: "+(i.mot||"falta o motivo"):x.fora.includes(i.id)?`Usado. Distante mais de ${nf(cfg.lim,0,2)}% da mediana, analisar`:"Usado",{v:linkDe(i),s:"link",h:linkDe(i)},dt(i.cons)])});
+  const z=B.length,L=(t,k,f)=>B.push([S(t,M.crit===k?"sub":"neg"),"","","","","","","","","","",x.n?{v:x[k],s:M.crit===k?"rsn":"rs4",f:`ROUND(${f}(L${a}:L${z}),${cfg.casas})`}:"",M.crit===k?"Valor estimado escolhido":""]);
+  B.push([S("Coeficiente de variação","neg"),"","","","","","","","","","",x.cv==null?"":{v:arred(x.cv/100,4),s:"pct",f:`STDEV(L${a}:L${z})/AVERAGE(L${a}:L${z})`},""]);
+  L("Média","media","AVERAGE");L("Mediana","mediana","MEDIAN");L("Menor preço","menor","MIN");
+  const t=textoMapa(M,x,R);if(t){const l=[S("Justificativa","neg"),t];l.alt=Math.min(400,Math.ceil(t.length/170)*15+6);B.push(l);jb.push(`B${B.length}:M${B.length}`)}
+  const av=avisosMapa(M,x,R);if(av.length){const l=[S("A conferir","neg"),av.join(" ")];l.alt=Math.min(400,Math.ceil(l[1].length/170)*15+6);B.push(l);jb.push(`B${B.length}:M${B.length}`)}});
+ if(!MM.length)B.push([],["Nenhum item no mapa de preços."]);
+ const C=[cab(["Descrição","Tipo","Item da planilha","Fonte","Data do preço","Empresa","CNPJ","Regime tributário","Origem do regime","Quantidade","Unidade","Preço original","Índice","Fator de correção","Preço corrigido","PIS %","Cofins %","ISS/ICMS %","Base econômica","CBS %","IBS %","CBS R$","IBS R$","ISS/ICMS recomposto","Preço atualizado","Qtd. no regime anterior","Total original","Total atualizado","Redução legal %","Tratamento","A conferir","Justificativa","Link da fonte","Data da consulta"])];
+ itens.forEach(i=>{const r=calc(i,cfg),p=r.st==="pend",t=r.mem?r.taxas:{},q=r.mem||{},N=v=>S(v==null?null:arred(v,6),"num"),V=v=>S(v==null?null:arred(v,4),"rs4"),l=[i.desc,i.tipo==="S"?"Serviço":"Material",mapas.find(M=>M.id===i.map)?.nome||"",i.fonte+(i.oc?"; CNPJ do "+i.oc:""),dt(i.data),i.emp,i.cnpj,REG[i.regime].n,i.rf,N(i.qtd),i.un,V(i.preco),r.fx?r.fx.n+", "+dt(r.fx.d0)+" a "+dt(r.fx.d1):"",N(r.fx?.f),V(r.fx?r.pc:null),N(t.pis),N(t.cofins),N(t.loc),V(q.bec),N(t.cbs),N(t.ibs),V(q.cbs),V(q.ibs),V(q.loc2),V(p?null:r.un),N(r.qa),D(p?null:r.orig),D(p?null:r.tot),N(i.red||null),tratamento(i,r),conferencia(i,r).ab.map(y=>y.t).join(" "),justificativa(i,r),{v:linkDe(i),s:"link",h:linkDe(i)},dt(i.cons)];l.alt=75;C.push(l)});
+ return xlsx([{nome:"Resumo",larg:[34,46,13,13,12,18,18],linhas:A,juntar:j},{nome:"Mapa de preços",larg:[38,28,20,22,13,11,14,11,14,14,13,14,30,60,14],linhas:B,juntar:jb},{nome:"Cálculo por preço",larg:[40,11,26,34,13,28,20,24,28,11,11,13,20,11,13,9,9,10,13,9,9,12,12,13,13,12,14,14,10,36,50,60,60,14],linhas:C}])}
+$("#csv").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(planilha(),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="SAPRE-SLG_mapa-de-precos.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function relatorio(){const n=novas(cfg),R=itens.map(i=>[i,calc(i,cfg)]),v=R.filter(x=>x[1].st!=="pend"),s=k=>v.reduce((a,x)=>a+x[1][k],0),conv=R.filter(x=>x[1].st==="ok");
+ const id=conv.some(([i])=>i.regime!=="ni"),ni=conv.some(([i])=>i.regime==="ni"),mt=[...new Set(v.filter(x=>x[1].st==="mant").map(x=>x[1].motivo))];
+ $("#rel").innerHTML=`<p class="org"><b>SAPRE-SLG</b>, Sistema de Atualização de Preços Referenciais</p><h1>Memória de cálculo: atualização de preços para a reforma tributária</h1><p>${cfg.processo?"Processo: "+esc(cfg.processo)+". ":""}Emitida em ${new Date().toLocaleDateString("pt-BR")}. Período de execução e pagamento: ${periodoTxt()}. Data da pesquisa: ${dt(pesqDe(cfg))}. Responsável pela pesquisa: ${esc(cfg.resp)||"[indicar]"}.</p>
+<h2>Objetivo</h2><p>${esc($("#objetivo span").textContent)}</p>
+<h2>Método</h2><p>BEC = preço original − PIS − Cofins − ISS (serviços) ou ICMS (materiais). Preço atualizado = BEC + CBS + IBS + ISS ou ICMS recomposto, em que ISS/ICMS recomposto = BEC ÷ (1 − alíquota) − BEC. Cálculo sem apropriação de créditos tributários, com arredondamento só no preço unitário final.</p><p>Correção: ${corrTxt()}.${cfg.indice?" Fator = índice na data final ÷ índice na data do preço. Dentro do mês, a variação mensal é repartida de forma composta pelos dias corridos.":""}</p><p>Alíquotas padrão: CBS ${pc(n.cbs)} e IBS ${pc(n.ibs)}${cfg.governo?`, após redutor governamental de ${pc(cfg.redutor)}${cfg.redIbs?"":" aplicado só à CBS"}`:", sem redutor governamental"}.${cfg.ato?" Validação da Fazenda: "+esc(cfg.ato)+".":""}</p>
+${mapas.length?`<h2>Mapa de preços</h2>${mapas.map(M=>{const R=refsDe(M),x=mapaCalc(M,R,cfg),V=v=>v==null?"–":rs(v,cfg.casas),av=avisosMapa(M,x,R);return`<div class="bloco mp"><h3>${esc(M.nome)}${M.qtd?`, ${nf(M.qtd,0,4)} ${esc(M.un)}`:""}</h3><table><tr><th>Referência</th><th>Data</th><th class="n">Preço original</th><th class="n">Preço atualizado</th><th class="n">Dif. da mediana</th><th>Situação</th></tr>${R.map(({i,r})=>`<tr><td>${esc(nomeRef(i))}${i.emp&&i.fonte?", "+esc(i.emp):""}${relLink(i)}</td><td>${dt(i.data)}</td><td class="n">${rs(i.preco,4)}</td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}</td><td class="n">${r.st==="pend"||!x.n?"–":sinal((r.un/x.base-1)*100)}</td><td>${i.exc?"Não usado":r.st==="pend"?"Fora do cálculo":"Usado"}</td></tr>`).join("")}</table><p>Média: ${V(x.media)}. Mediana: ${V(x.mediana)}. Menor preço: ${V(x.menor)}. ${x.cv==null?"":`Coeficiente de variação: ${nf(x.cv,1)}%. `}<b>Valor unitário estimado: ${V(x.val)}. Total estimado: ${x.tot==null?"–":rs(x.tot)}.</b></p>${x.n?`<p><b>Justificativa:</b> ${esc(textoMapa(M,x,R))}</p>`:""}${av.length?`<p><b>A conferir:</b> ${esc(av.join(" "))}</p>`:""}</div>`}).join("")}`:""}
+<h2>Preços pesquisados</h2><table><tr><th>Item</th><th>Descrição</th><th class="n">Qtd.</th><th class="n">Preço original</th><th class="n">Preço atualizado</th><th class="n">Total original</th><th class="n">Total atualizado</th></tr>${R.map(([i,r],k)=>`<tr><td>${k+1}</td><td>${esc(i.desc)}</td><td class="n">${nf(i.qtd,0,4)} ${esc(i.un)}</td><td class="n">${rs(i.preco,4)}</td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}</td><td class="n">${r.st==="pend"?"–":rs(r.orig)}</td><td class="n">${rs(r.tot)}</td></tr>`).join("")}<tr><th colspan="5">Total${v.length<R.length?" (sem os itens incompletos)":""}</th><th class="n">${rs(s("orig"))}</th><th class="n">${rs(s("tot"))}</th></tr></table>
+<h2>Cálculo por item</h2>${R.map(([i,r],k)=>`<div class="bloco"><h3>${k+1}. ${esc(i.desc)}</h3><p>${[i.fonte&&"Fonte: "+esc(i.fonte),i.data&&"Data do preço: "+dt(i.data),"Empresa: "+(esc(i.emp)||"não informada"),i.cnpj&&"CNPJ: "+esc(i.cnpj)+(i.oc?" (obtido no "+esc(i.oc)+" do PNCP)":""),"Regime: "+REG[i.regime].n+(i.rf?" ("+esc(i.rf)+")":""),i.est&&"Preço estimado do edital"+(i.igual?", com total igual ao valor contratado":""),r.fx&&"Correção pelo "+txFx(r.fx)+", preço corrigido de "+rs(r.pc,4),"Tratamento: "+esc(tratamento(i,r))].filter(Boolean).join(". ")}.</p><p>Link da fonte: ${linkDe(i)?aLink(i)+consTxt(i):"não informado"}</p>${r.mem?memoria(i,r):""}${r.st==="ok"&&cfg.periodo==="ambos"?`<p>Regime anterior: ${nf(r.qa,0,4)} × ${rs(i.preco,4)}. Novo regime: ${nf(arred(i.qtd-r.qa,4),0,4)} × ${rs(r.un,4)}. Total: ${rs(r.tot)}.</p>`:""}${r.st!=="pend"?`<p><b>Justificativa:</b> ${esc(justificativa(i,r,1))}</p>`:""}${(C=>(C.P.some(p=>p.v)?`<p><b>Conferido:</b> ${esc(C.P.filter(p=>p.v).map(p=>p.t).join(" "))}</p>`:"")+(C.ab.length?`<p><b>Ainda a conferir:</b> ${esc(C.ab.map(p=>p.k==="decl"?OBS_SN:p.t).join(" "))}</p>`:""))(conferencia(i,r))}</div>`).join("")}
+<h2>Justificativa geral</h2>${id?"<p><b>Regime informado.</b> A estimativa parte do regime tributário indicado em cada item e da base econômica comparável, sem apropriação de créditos. Anexar os documentos que comprovam o regime e os tributos incidentes.</p>":""}${ni?`<p><b>Regime não identificado.</b> Não foi possível identificar integralmente o regime ou a composição tributária dos preços. Utilizaram-se as premissas referenciais demonstradas em cada item, conforme a lógica do item 6 e do Anexo I do Guia SEGES/MGI${cfg.ato?", validadas por "+esc(cfg.ato):" [indicar o ato de validação da Fazenda]"}. Os parâmetros não representam a efetiva tributação das empresas pesquisadas.</p>`:""}${mt.length?`<p><b>Preços sem conversão.</b> Motivos: ${mt.join("; ").toLowerCase().replace(/simples nacional ou mei/g,"Simples Nacional ou MEI").replace(/ das\b/g," DAS")}. Anexar os documentos que sustentam cada caso.</p>`:""}<p style="margin-top:14pt;font-size:9pt">SAPRE-SLG, versão 1.0.0. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino</p>`}
+window.addEventListener("beforeprint",relatorio);$("#imp").onclick=()=>window.print();
+mostraCfg();desenha();tudo();buscaIndice(cfg.indice);
+</script>
+</body></html>
