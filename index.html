@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Arq. e Urb. Wagner Ferreira Cossentino">
-<title>SAPRE-SLG v1.1.0</title>
+<title>SAPRE-SLG v1.1.1</title>
 <style>
 :root{--ink:#14302a;--soft:#4c635d;--line:#c9d6d2;--bg:#eaf0ee;--paper:#fff;--brand:#0a5c49;--brand2:#dcebe6;--warn:#7a4a00;--warnbg:#fff1d6;--bad:#9b2626;--badbg:#fdeaea}
 *{box-sizing:border-box}
@@ -35,7 +35,7 @@ button:disabled{opacity:.5;cursor:default}
 .radios label{border:1px solid #8aa19a;border-radius:6px;padding:8px 14px 8px 10px;font-weight:400;font-size:15px;cursor:pointer}
 .radios label:has(:checked){border-color:var(--brand);background:var(--brand2);font-weight:600}
 details>summary{cursor:pointer;font-weight:600;color:var(--brand);padding:6px 0;width:fit-content}
-#params{margin-top:14px}
+#params{margin-top:14px}#trava{border:0;margin:0;padding:0;min-width:0}#trava :disabled{opacity:1;background:#eef2f1;color:#33413d;-webkit-text-fill-color:#33413d;cursor:not-allowed}#trava :disabled::placeholder{-webkit-text-fill-color:transparent}#trava .link:disabled{background:none;text-decoration:none;-webkit-text-fill-color:#5b6965}#fsenha{margin:10px 0 14px;align-items:flex-end}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--brand);margin-bottom:16px;flex-wrap:wrap}
 .tabs button{border:0;border-radius:6px 6px 0 0}
 .tabs button[aria-selected=true]{background:var(--brand);color:#fff}
@@ -76,7 +76,7 @@ th{background:var(--bg);position:sticky;top:0}
 </head>
 <body>
 <header><div class="wrap"><h1>SAPRE-SLG</h1><p class="sist">Sistema de Atualização de Preços Referenciais</p>
-<p>Converte preços do PNCP e do Licitacon formados com PIS/Cofins para CBS e IBS de 2027, sem apropriação de créditos tributários.</p><p id="objetivo"><b>Objetivo:</b> <span>Obter valores de referência compatíveis com as condições de mercado e com o regime tributário aplicável ao período de execução contratual, considerando os efeitos da Reforma Tributária, a fim de evitar distorções na formação dos preços, assegurar a vantajosidade da contratação e reduzir a necessidade de futuras revisões contratuais.</span></p><p class="autor">Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino. Versão 1.1.0</p></div></header>
+<p>Converte preços do PNCP e do Licitacon formados com PIS/Cofins para CBS e IBS de 2027, sem apropriação de créditos tributários.</p><p id="objetivo"><b>Objetivo:</b> <span>Obter valores de referência compatíveis com as condições de mercado e com o regime tributário aplicável ao período de execução contratual, considerando os efeitos da Reforma Tributária, a fim de evitar distorções na formação dos preços, assegurar a vantajosidade da contratação e reduzir a necessidade de futuras revisões contratuais.</span></p><p class="autor">Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino. Versão 1.1.1</p></div></header>
 <main class="wrap">
 <section>
 <h2>1. Dados da contratação</h2>
@@ -102,6 +102,8 @@ th{background:var(--bg);position:sticky;top:0}
 <button id="repartir" type="button">Repartir quantidades por meses</button>
 <span class="small" style="flex:1 1 240px">Só para fornecimento mensal uniforme. Nos demais casos, preencha a quantidade de cada item.</span></div>
 <details id="params"><summary>Alíquotas de CBS e IBS e outros parâmetros</summary>
+<form class="line" id="fsenha"><label style="flex:0 1 320px">Senha para alterar<input type="password" id="senha" autocomplete="off" aria-describedby="msenha"></label><button id="abre">Desbloquear</button><span class="small" id="msenha" role="status" style="flex:1 1 260px"></span></form>
+<fieldset id="trava" disabled>
 <div class="g g3" style="margin-top:8px">
 <label>CBS antes do redutor (%)<input data-cfg="cbs" inputmode="decimal"><small>10,50% da Resolução 61/2026, menos 0,10 ponto</small></label>
 <label>IBS antes do redutor (%)<input data-cfg="ibs" inputmode="decimal"></label>
@@ -117,6 +119,7 @@ th{background:var(--bg);position:sticky;top:0}
 <p><label style="font-weight:400"><input type="checkbox" data-cfg="governo">O comprador é administração direta, autarquia ou fundação pública (aplica o redutor)</label>
 <label style="font-weight:400;margin-top:6px"><input type="checkbox" data-cfg="redIbs">Aplicar o redutor também ao IBS. A orientação revisada (item 4) usa o redutor só na CBS, com total de 6,3712%.</label></p>
 <p class="small" id="efet"></p><button type="button" class="link" id="padrao">Restaurar os valores da orientação revisada</button>
+</fieldset>
 </details>
 </section>
 
@@ -644,7 +647,7 @@ function planilha(){const n=novas(cfg),S=(v,s)=>({v,s}),D=v=>S(v,"rs"),obj=$("#o
  const ini=A.length+1;MM.forEach(({M,x})=>A.push([M.nome,x.val!=null?CRIT[M.crit][0][0].toUpperCase()+CRIT[M.crit][0].slice(1)+(M.just?": "+M.just:motivoAuto(M,x).includes("[")?", falta justificar":", "+motivoAuto(M,x)):"Falta escolher o critério",S(x.n,"n"),S(M.qtd,"num"),M.un,S(x.val,"rs4"),x.tot==null?S("","rs"):cfg.periodo==="ambos"&&!cfg.srp?D(x.tot):{v:x.tot,s:"rs",f:`ROUND(D${A.length+1}*F${A.length+1},2)`},...(cfg.periodo==="ambos"?[S(x.ant,"rs4")]:[])]));
  if(!MM.length)A.push(["Nenhum item no mapa de preços. Junte as referências na etapa 4 do aplicativo."]);
  else A.push([S("Total estimado","neg"),"","","","","",{v:arred(MM.reduce((a,y)=>a+(y.x.tot||0),0),2),s:"rsn",f:`SUM(G${ini}:G${A.length})`}]);
- A.push([],["SAPRE-SLG, versão 1.1.0. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino"]);
+ A.push([],["SAPRE-SLG, versão 1.1.1. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino"]);
  const B=[[S("Mapa de preços","tit")]],jb=[],m=k=>coluna(k);
  MM.forEach(({M,R,x})=>{B.push([],[S(`${M.nome}${M.qtd?`, ${nf(M.qtd,0,4)} ${M.un}`:""}`,"sub")]);jb.push(`A${B.length}:M${B.length}`);
   B.push(cab(["Referência","Empresa","CNPJ","Regime","Data do preço","Unidade","Preço original","Fator de correção","Preço corrigido","Preço atualizado","Diferença da mediana","Preço considerado","Situação","Link da fonte","Data da consulta"]));const a=B.length+1;
@@ -690,8 +693,19 @@ function relatorio(){const n=novas(cfg),R=itens.map(i=>[i,calc(i,cfg)]),v=R.filt
 ${mapas.length?`<h2>Mapa de preços</h2>${mapas.map(M=>{const R=refsDe(M),x=mapaCalc(M,R,cfg),V=v=>v==null?"–":rs(v,cfg.casas),av=avisosMapa(M,x,R);return`<div class="bloco mp"><h3>${esc(M.nome)}${M.qtd?`, ${nf(M.qtd,0,4)} ${esc(M.un)}`:""}</h3><table><tr><th>Referência</th><th>Data</th><th class="n">Preço original</th><th class="n">Preço atualizado</th><th class="n">Dif. da mediana</th><th>Situação</th></tr>${R.map(({i,r})=>`<tr><td>${esc(nomeRef(i))}${i.emp&&i.fonte?", "+esc(i.emp):""}${relLink(i)}</td><td>${dt(i.data)}</td><td class="n">${rs(i.preco,4)}</td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}</td><td class="n">${r.st==="pend"||!x.n?"–":sinal((r.un/x.base-1)*100)}</td><td>${i.exc?"Não usado":r.st==="pend"?"Fora do cálculo":"Usado"}</td></tr>`).join("")}</table><p>Média: ${V(x.media)}. Mediana: ${V(x.mediana)}. Menor preço: ${V(x.menor)}. ${x.cv==null?"":`Coeficiente de variação: ${nf(x.cv,1)}%. `}<b>Valor unitário estimado: ${V(x.val)}${x.ant!=null?`, e ${V(x.ant)} até ${vespera()}`:""}. Total estimado: ${x.tot==null?"–":rs(x.tot)}.</b></p>${x.n?`<p><b>Justificativa:</b> ${esc(textoMapa(M,x,R))}</p>`:""}${av.length?`<p><b>A conferir:</b> ${esc(av.join(" "))}</p>`:""}</div>`}).join("")}`:""}
 <h2>Preços pesquisados</h2><table><tr><th>Item</th><th>Descrição</th><th class="n">Qtd.</th><th class="n">Preço original</th><th class="n">Preço atualizado</th><th class="n">Total original</th><th class="n">Total atualizado</th></tr>${R.map(([i,r],k)=>`<tr><td>${k+1}</td><td>${esc(i.desc)}</td><td class="n">${nf(i.qtd,0,4)} ${esc(i.un)}</td><td class="n">${rs(i.preco,4)}</td><td class="n">${r.st==="pend"?"Incompleto":rs(r.un,4)}</td><td class="n">${r.st==="pend"?"–":rs(r.orig)}</td><td class="n">${rs(r.tot)}</td></tr>`).join("")}<tr><th colspan="5">Total${v.length<R.length?" (sem os itens incompletos)":""}</th><th class="n">${rs(s("orig"))}</th><th class="n">${rs(s("tot"))}</th></tr></table>
 <h2>Cálculo por item</h2>${R.map(([i,r],k)=>`<div class="bloco"><div class="kt"><h3>${k+1}. ${esc(i.desc)}</h3><p>${[i.fonte&&"Fonte: "+esc(i.fonte),i.data&&"Data do preço: "+dt(i.data),"Empresa: "+(esc(i.emp)||"não informada"),i.cnpj&&"CNPJ: "+esc(i.cnpj)+(i.oc?" (obtido no "+esc(i.oc)+" do PNCP)":""),"Regime: "+nomeReg(i)+(i.rf?" ("+esc(i.rf)+")":""),i.est&&"Preço estimado do edital"+(i.igual?", com total igual ao valor contratado":""),r.fx&&"Correção pelo "+txFx(r.fx)+", preço corrigido de "+rs(r.pc,4),"Tratamento: "+esc(tratamento(i,r))].filter(Boolean).join(". ")}.</p><p>Link da fonte: ${linkDe(i)?aLink(i)+consTxt(i):"não informado"}</p>${r.mem?quadro(i,r):""}</div>${r.st==="ok"&&cfg.periodo==="ambos"?cfg.srp?`<p>Preço até ${vespera()}: ${rs(r.ant,4)}. Preço a partir do início da cobrança da CBS: ${rs(r.un,4)}. Sem quantidade definida por período, o total usa o preço novo.</p>`:`<p>Regime anterior: ${nf(r.qa,0,4)} × ${rs(r.ant,4)}. Novo regime: ${nf(arred(i.qtd-r.qa,4),0,4)} × ${rs(r.un,4)}. Total: ${rs(r.tot)}.</p>`:""}${r.st!=="pend"?`<p><b>Justificativa:</b> ${esc(justificativa(i,r,1))}</p>`:""}${(C=>(C.P.some(p=>p.v)?`<p><b>Conferido:</b> ${esc(C.P.filter(p=>p.v).map(p=>p.t).join(" "))}</p>`:"")+(C.ab.length?`<p><b>Ainda a conferir:</b> ${esc(C.ab.map(p=>p.k==="decl"?OBS_SN:p.t).join(" "))}</p>`:""))(conferencia(i,r))}</div>`).join("")}
-<h2>Justificativa geral</h2>${id?"<p><b>Regime informado.</b> A estimativa considera o regime tributário indicado em cada item, as premissas de formação do orçamento de referência e a base econômica comparável, sem apropriação de créditos. Anexar os documentos que comprovam o regime e os tributos incidentes.</p>":""}${ni?`<p><b>Regime não identificado.</b> Não foi possível identificar integralmente a tributação das referências do PNCP/Licitacon. Foi adotada a hipótese referencial cumulativa demonstrada em cada item, conforme o item 5.1 da orientação administrativa municipal e o item 7 do Boletim Técnico DPM nº 97/2026, com validação da Fazenda por ${esc(cfg.ato)||"[indicar o ato]"}. A hipótese não representa declaração da carga tributária efetiva dos fornecedores.</p>`:""}${mt.length?`<p><b>Preços sem conversão.</b> Motivos: ${mt.join("; ").toLowerCase().replace(/simples nacional ou mei/g,"Simples Nacional ou MEI").replace(/ das\b/g," DAS").replace(/cbs e ibs/g,"CBS e IBS").replace(/cbs/g,"CBS")}. Anexar os documentos que sustentam cada caso.</p>`:""}<p style="margin-top:14pt;font-size:9pt">SAPRE-SLG, versão 1.1.0. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino</p>`}
+<h2>Justificativa geral</h2>${id?"<p><b>Regime informado.</b> A estimativa considera o regime tributário indicado em cada item, as premissas de formação do orçamento de referência e a base econômica comparável, sem apropriação de créditos. Anexar os documentos que comprovam o regime e os tributos incidentes.</p>":""}${ni?`<p><b>Regime não identificado.</b> Não foi possível identificar integralmente a tributação das referências do PNCP/Licitacon. Foi adotada a hipótese referencial cumulativa demonstrada em cada item, conforme o item 5.1 da orientação administrativa municipal e o item 7 do Boletim Técnico DPM nº 97/2026, com validação da Fazenda por ${esc(cfg.ato)||"[indicar o ato]"}. A hipótese não representa declaração da carga tributária efetiva dos fornecedores.</p>`:""}${mt.length?`<p><b>Preços sem conversão.</b> Motivos: ${mt.join("; ").toLowerCase().replace(/simples nacional ou mei/g,"Simples Nacional ou MEI").replace(/ das\b/g," DAS").replace(/cbs e ibs/g,"CBS e IBS").replace(/cbs/g,"CBS")}. Anexar os documentos que sustentam cada caso.</p>`:""}<p style="margin-top:14pt;font-size:9pt">SAPRE-SLG, versão 1.1.1. Desenvolvido por Arq. e Urb. Wagner Ferreira Cossentino</p>`}
 window.addEventListener("beforeprint",relatorio);$("#imp").onclick=()=>window.print();
+// bloqueio dos parâmetros: o arquivo guarda só o resultado de PBKDF2-SHA256 com sal, nunca a senha
+const TRAVA={sal:"KOpLJql3XqRXMKdNsQu28Q==",n:600000,h:"vwE90IneTdgR50XFewocjzZNkBMO+uY14dvgDQLwxfU="};
+function trava(on,t){$("#trava").disabled=on;$("#senha").value="";$("#senha").parentNode.hidden=on===false;$("#abre").textContent=on?"Desbloquear":"Bloquear de novo";$("#msenha").textContent=t||(on?"Os valores abaixo estão bloqueados. O cálculo usa o que está na tela.":"Desbloqueado até você bloquear de novo ou fechar a página.")}
+$("#fsenha").onsubmit=async e=>{e.preventDefault();if(!$("#trava").disabled)return trava(true);
+ const v=$("#senha").value.trim(),m=$("#msenha");if(!v){m.textContent="Digite a senha.";return}
+ if(!window.crypto||!crypto.subtle){m.textContent="Este navegador não consegue conferir a senha. Use o Chrome ou o Edge atualizado.";return}
+ const B=$("#abre");B.disabled=true;m.textContent="Conferindo…";
+ try{const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(v),"PBKDF2",false,["deriveBits"]),d=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(TRAVA.sal),c=>c.charCodeAt(0)),iterations:TRAVA.n},k,256);
+  if(btoa(String.fromCharCode(...new Uint8Array(d)))===TRAVA.h)trava(false);else trava(true,"Senha incorreta. Os valores continuam bloqueados.")}
+ catch(x){m.textContent="Não consegui conferir a senha. Tente de novo."}B.disabled=false};
+trava(true);
 mostraCfg();desenha();tudo();buscaIndice(cfg.indice);
 if(migrou)msg("#lmsg","Esta versão segue a orientação administrativa revisada. Os preços que você já tinha salvo foram recalculados. Confira os itens e gere de novo a planilha e o PDF.");
 </script>

@@ -2,9 +2,9 @@
 
 **Sistema de Atualização de Preços Referenciais**
 
-- Versão: 1.1.0
-- Arquivo: `SAPRE-SLG_v1.1.0.html`
-- Manual: `Manual_SAPRE-SLG_v1.1.0.pdf`
+- Versão: 1.1.1
+- Arquivo: `SAPRE-SLG_v1.1.1.html`
+- Manual: `Manual_SAPRE-SLG_v1.1.1.pdf`
 - Desenvolvimento: Arq. e Urb. Wagner Ferreira Cossentino
 
 Aplicativo em um único arquivo HTML que atualiza preços de contratações públicas para CBS e IBS de 2027, sem uso de créditos tributários. Serve para formar o preço estimado de licitações.
@@ -25,9 +25,9 @@ Obter valores de referência compatíveis com as condições de mercado e com o 
 
 ## Como usar
 
-1. Baixe o arquivo `SAPRE-SLG_v1.1.0.html` e abra no navegador. Não é preciso instalar nada.
+1. Baixe o arquivo `SAPRE-SLG_v1.1.1.html` e abra no navegador. Não é preciso instalar nada.
 2. Mantenha a internet ligada para as consultas.
-3. Siga as quatro etapas da tela. O passo a passo está em [Manual_SAPRE-SLG_v1.1.0.pdf](Manual_SAPRE-SLG_v1.1.0.pdf).
+3. Siga as quatro etapas da tela. O passo a passo está em [Manual_SAPRE-SLG_v1.1.1.pdf](Manual_SAPRE-SLG_v1.1.1.pdf).
 
 O arquivo `index.html` é uma cópia do app, usada só para abri-lo pela internet.
 
@@ -43,6 +43,10 @@ Os itens ficam salvos só no navegador de quem usa. O app não tem servidor pró
 
 Outros municípios devem conferir a própria norma de pesquisa de preços, porque os avisos do app citam esse decreto.
 
+## Mudanças da versão 1.1.1
+
+- As alíquotas de CBS e IBS e os outros parâmetros ficam bloqueados com senha. O arquivo não contém a senha, só um resultado que serve para conferi-la.
+
 ## Mudanças da versão 1.1.0
 
 - Cálculo conforme a orientação administrativa revisada: CBS e IBS na base do ISS e do ICMS, redutor só na CBS e 3,65% como parâmetro também para o Lucro Real.
@@ -56,4 +60,5 @@ Outros municípios devem conferir a própria norma de pesquisa de preços, porqu
 - As alíquotas e as hipóteses precisam ser validadas pela Fazenda do órgão que usa o app.
 - O uso do redutor para empresa do Simples que recolhe CBS e IBS por fora do DAS ainda é discutido.
 - Obras e serviços de engenharia devem usar primeiro o SINAPI ou o SICRO. O app só cobre contratações similares.
+- O bloqueio com senha evita mudanças pela tela. Ele não impede que alguém edite uma cópia do arquivo.
 - Quem faz a pesquisa responde pela conferência dos preços, dos regimes e das alíquotas.
